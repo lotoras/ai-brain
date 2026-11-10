@@ -179,3 +179,13 @@ files). Otherwise omit it. If the raw task says "ultracode", always include it, 
 - **Fable:** works in one main loop like Opus. `fable-edit-guard` is retired (unwired by `RETIRED_HOOK_COMMANDS` in `setup/merge-settings.js`); the effort WARN stays. "use fable" now means one on-demand architect reviews the plan with `model: "fable"` in a non-Fable session.
 - **Architect agents:** kept as on-demand files; coders are for parallel fan-out, `testing-coder` for black-box red tests.
 - **Rollout:** every `setup-agents` project except planme migrated via `setup-agents` → "Migrate an existing provisioning".
+
+## Decisions (2026-11-10)
+
+Made after Fable 5.2 came out (ai-brain plugin 0.14.0). They replace the Fable and effort points above.
+
+- **Model and effort:** I choose both at session start. Opus is the start model, Fable is for hard or hand-off tasks, Sonnet is for fast work. The setup writes no effort; Claude Code keeps the level I chose last for each model.
+- **No effort question:** the effort WARN in `session-model-guard` is removed. A Sonnet session now gets the main-loop policy too.
+- **"use fable" is retired:** removed from the global CLAUDE.md, `cc-enhance` (Step 1.6), `setup-agents` and the architect agents. Fable is selected as the session model.
+- **Spawn rule:** one question first — does the agent need this conversation's context? Yes → main loop or a fork (same model, shared cache). No, locate only → Haiku `Explore` that returns paths, not conclusions. No, independent parts → a Workflow of fresh workers. Must not see the work → black-box check.
+- **Worker model:** `haiku` for verbatim edits, `sonnet` for well-specified coding, the session model for judgment. Agent frontmatter is `model: inherit`, so forks and session-model workers keep the session's model and effort.

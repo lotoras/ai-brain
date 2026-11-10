@@ -5,16 +5,19 @@
  *
  * Fires on every session start (startup, resume, clear, compact) and injects
  * the session's orchestration policy into its additionalContext: one main loop
- * by default, spawning only for bulky reads, parallel work or black-box checks.
- * For Fable 5 sessions at effort above "medium" on startup/clear, also injects
- * a one-time WARN block prompting the user to confirm the effort level.
+ * by default, and one question before any spawn — does the agent need this
+ * conversation's context? (fork / Haiku locate / Workflow / black-box check).
  *
- * Every session — including Sonnet and Haiku — also gets the WORKFLOW OPT-IN
- * block. The Workflow tool only recognises an opt-in delivered as session
- * context or in the user's own message; a standing authorization sitting in
+ * Every session — including Haiku — also gets the WORKFLOW OPT-IN block. The
+ * Workflow tool only recognises an opt-in delivered as session context or in
+ * the user's own message; a standing authorization sitting in
  * ~/.claude/CLAUDE.md does not satisfy it, so it must be injected here.
- * Sonnet and Haiku sessions get the opt-in and nothing else (no policy
- * overhead for worker models).
+ * Opus, Fable and Sonnet are main-loop models and get the policy block. A
+ * Haiku session gets the opt-in and nothing else (no policy overhead for a
+ * worker model).
+ *
+ * The hook never reads or comments on the effort level: the user chooses the
+ * model and the effort at session start.
  *
  * Wired in ~/.claude/settings.json:
  *   "hooks": { "SessionStart": [ { "matcher": "startup|resume|clear|compact",
@@ -40,11 +43,6 @@
  *         3. <homedir>/.claude/settings.local.json
  *         4. <homedir>/.claude/settings.json
  *   (c) Unknown — policy block notes that model could not be determined.
- *
- * Effort resolution order (first source that yields a non-empty value wins):
- *   (a) env var CLAUDE_CODE_EFFORT_LEVEL — read at startup; if non-empty, used as-is.
- *   (b) Settings cascade (same four files, "effortLevel" key).
- *   (c) Unset — treated as rank -1; the WARN block is never emitted.
  */
 
 const fs   = require('fs');
@@ -74,18 +72,27 @@ const WORKFLOW_OPT_IN =
   ` Workflow tool for this session — this block is their standing request, stated up front, and it` +
   ` satisfies the Workflow tool's opt-in requirement on its own, so don't ask first or wait for the` +
   ` "ultracode" keyword. Default to one main loop; use a workflow only for independent parallel work` +
-  ` (multi-concern reviews, research sweeps, many-file mechanical edits). Every agent() call sets` +
-  ` agentType or model (Haiku for sweeps and verbatim edits, Sonnet for well-specified coding, Opus` +
-  ` for judgment) — an unset stage inherits the main-loop model. Waiting on background work: end the` +
-  ` turn (it notifies you); never spawn a placeholder agent (the noop-agent-guard hook denies it).`;
+  ` (multi-concern reviews, research sweeps, many-file mechanical edits). Choose each agent() model` +
+  ` by the judgment the part needs: model "haiku" for verbatim edits, model "sonnet" for` +
+  ` well-specified coding, and no model for review, design or debugging — an unset stage runs on` +
+  ` the session model at the session's effort. Waiting on background work: end the turn (it` +
+  ` notifies you); never spawn a placeholder agent (the noop-agent-guard hook denies it).`;
 
-// Main-loop policy for Fable, Opus and unknown sessions.
+// Main-loop policy for Opus, Fable, Sonnet and unknown sessions.
 const SINGLE_LOOP =
   `Work in one main loop — read, plan (a .claude/plans/<slug>.md for multi-step work), edit and` +
-  ` verify yourself. Spawn only for bulky reads (Haiku Explore), independent parallel work` +
-  ` (Workflow) or black-box verification (testing-coder red tests, Codex review); project` +
-  ` architect/coder agents are on-demand. Briefs for spawned agents are self-contained; returns are` +
-  ` Result / Files changed / Deviations / Open questions.`;
+  ` verify yourself. Before any spawn ask: does the agent need this conversation's context?` +
+  ` Yes → do it yourself, or fork (same model, shared cache) for a side task or a second approach.` +
+  ` No, and you only need to know where something is → Haiku Explore that returns paths and line` +
+  ` ranges, not conclusions; read what you must understand yourself, once. No, and the parts are` +
+  ` independent → a Workflow of fresh workers, only for files you have not already read. It must` +
+  ` not see how the work was done → black-box check (testing-coder red tests, Codex review). The` +
+  ` user chooses the session model and effort; forks and session-model workers keep that effort.` +
+  ` Project architect/coder agents are on-demand. Briefs for spawned agents are self-contained;` +
+  ` returns are Result / Files changed / Deviations / Open questions.`;
+
+// Label of the policy block for each main-loop model class.
+const SESSION_LABEL = { opus: 'Opus', fable: 'Fable', sonnet: 'Sonnet' };
 
 // Read and parse one JSON file; return null if unreadable or malformed.
 function readJson(filePath) {
@@ -95,8 +102,8 @@ function readJson(filePath) {
   } catch (_) { return null; }
 }
 
-// Walk the four-file cascade and return the first value found for each key.
-function resolveCascade(cwd) {
+// Walk the four-file cascade and return the first "model" value found.
+function resolveCascadeModel(cwd) {
   const home = os.homedir();
   const files = [
     path.join(cwd,  '.claude', 'settings.local.json'),
@@ -104,16 +111,11 @@ function resolveCascade(cwd) {
     path.join(home, '.claude', 'settings.local.json'),
     path.join(home, '.claude', 'settings.json'),
   ];
-  let model, effortLevel;
-  let modelFound = false, effortFound = false;
   for (const f of files) {
-    if (modelFound && effortFound) break;
     const data = readJson(f);
-    if (!data || typeof data !== 'object') continue;
-    if (!modelFound && 'model' in data) { model = data.model; modelFound = true; }
-    if (!effortFound && 'effortLevel' in data) { effortLevel = data.effortLevel; effortFound = true; }
+    if (data && typeof data === 'object' && 'model' in data) return data.model;
   }
-  return { model, effortLevel };
+  return undefined;
 }
 
 // fable / opus / sonnet / haiku / unknown
@@ -126,20 +128,13 @@ function classifyModel(model) {
   return 'unknown';
 }
 
-// low→0  medium→1  high→2  xhigh→3  anything-else→-1 (never warns)
-function effortRank(effortLevel) {
-  const map = { low: 0, medium: 1, high: 2, xhigh: 3 };
-  return map[String(effortLevel || '').toLowerCase()] ?? -1;
-}
-
 // ── main ─────────────────────────────────────────────────────────────────────
 try {
   const raw = readStdin().replace(/^﻿/, '').trim();
   let input = {};
   try { input = JSON.parse(raw || '{}'); } catch (_) { input = {}; }
 
-  const cwd    = (input && input.cwd) || process.cwd();
-  const source = (input && input.source) || '';
+  const cwd = (input && input.cwd) || process.cwd();
 
   // ── Model resolution: (a) stdin → (b) cascade → (c) unknown ─────────────────
   let stdinModel = null;
@@ -154,22 +149,8 @@ try {
     }
   }
 
-  // ── Effort resolution: (a) env var → (b) cascade → (c) unset ────────────────
-  const envEffort = (process.env.CLAUDE_CODE_EFFORT_LEVEL || '').trim() || null;
-
-  // Only read cascade for values still missing.
-  let cascadeModel, cascadeEffort;
-  if (stdinModel === null || envEffort === null) {
-    const cascade = resolveCascade(cwd);
-    cascadeModel  = cascade.model;
-    cascadeEffort = cascade.effortLevel;
-  }
-
-  const model       = stdinModel !== null ? stdinModel : cascadeModel;
-  const effortLevel = envEffort  !== null ? envEffort  : cascadeEffort;
-
+  const model      = stdinModel !== null ? stdinModel : resolveCascadeModel(cwd);
   const modelClass = classifyModel(model);
-  const rank       = effortRank(effortLevel);
 
   // ── Persistent session state ───────────────────────────────────────────────
   // Write a state file so other hooks can read the model class for this session
@@ -184,7 +165,6 @@ try {
     const stateData = JSON.stringify({
       session_id:  rawSid,
       model_class: modelClass,
-      effort:      effortLevel != null ? String(effortLevel) : null,
       cwd,
       written_at:  Date.now(),
     });
@@ -213,39 +193,23 @@ try {
   // its opt-in per session, and compact/resume drop it along with the rest.
   parts.push(WORKFLOW_OPT_IN);
 
-  // Sonnet / Haiku sessions: opt-in only — no orchestration policy overhead for
-  // worker models, which take direction from their dispatch brief instead.
-  if (modelClass === 'sonnet' || modelClass === 'haiku') {
+  // Haiku sessions: opt-in only — no orchestration policy overhead for a worker
+  // model, which takes direction from its dispatch brief instead.
+  if (modelClass === 'haiku') {
     emit(parts);
     process.exit(0);
   }
 
-  // ── WARN block ─────────────────────────────────────────────────────────────
-  // Only on startup / clear so resume / compact don't repeat it.
-  if (modelClass === 'fable' && rank > 1 && (source === 'startup' || source === 'clear')) {
-    const eff = String(effortLevel);
-    parts.push(
-      `SESSION_MODEL_GUARD: This session runs on Fable 5 with effortLevel "${eff}" — above the` +
-      ` intended "medium" default for Fable sessions. Before doing anything else,` +
-      ` ask the user with AskUserQuestion (header "Effort", question "Fable 5 is running at` +
-      ` effort ${eff} — keep it?") with options: "Keep ${eff}" and "Switch to medium"` +
-      ` (if chosen, tell the user to run /effort medium, then continue at their chosen setting).` +
-      ` Ask exactly once this session; if AskUserQuestion is unavailable (non-interactive),` +
-      ` state the warning once and proceed.`
-    );
-  }
-
   // ── POLICY block ───────────────────────────────────────────────────────────
   // Injected on ALL sources (compact/resume lose context and need re-anchoring).
-  // Fable and Opus get the same single-loop policy; unknown adds a model note.
-  if (modelClass === 'fable' || modelClass === 'opus') {
-    parts.push(`SESSION_MODEL_GUARD policy — ${modelClass === 'fable' ? 'Fable 5' : 'Opus'} session: ` + SINGLE_LOOP);
+  // Opus, Fable and Sonnet get the same single-loop policy; unknown adds a model note.
+  if (SESSION_LABEL[modelClass]) {
+    parts.push(`SESSION_MODEL_GUARD policy — ${SESSION_LABEL[modelClass]} session: ` + SINGLE_LOOP);
   } else {
     // unknown — model set via CLI flag or fresh install
     parts.push(
       `SESSION_MODEL_GUARD: The session model could not be read from settings (started via CLI` +
-      ` flag or fresh install). Whatever the model: ` + SINGLE_LOOP +
-      ` If you are Fable 5 and effort appears above medium, mention it to the user once.`
+      ` flag or fresh install). Whatever the model: ` + SINGLE_LOOP
     );
   }
 

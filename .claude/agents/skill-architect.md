@@ -1,8 +1,8 @@
 ---
 name: skill-architect
-description: "On-demand skill-layer design pass for ai-brain — use only when the user asks for a separate plan or design review (the main loop plans by default; \"use fable\" runs this agent with model \"fable\"). Covers plugin skills, agent templates, and slash commands (the Markdown/prompt layer): Markdown SKILL.md files with YAML frontmatter under plugins/<plugin>/skills/<name>/, plus the Python/Node helper scripts those skills invoke. Scoping new or changed skills, choosing where logic lives (individual skills (SKILL.md), the trigger-rich frontmatter description that decides when a skill fires, skill body workflows — when to use / when not to use, decision trees, tool contracts — the agent templates under plugins/ai-brain/skills/setup-agents/templates/, helper scripts colocated in a skill directory, and plugin manifests), evaluating trade-offs, and writes a step-by-step plan to .claude/plans/. Reads and reasons — returns a plan, never writes code."
+description: "On-demand skill-layer design pass for ai-brain — use only when the user asks for a separate plan or design review (the main loop plans by default). Covers plugin skills, agent templates, and slash commands (the Markdown/prompt layer): Markdown SKILL.md files with YAML frontmatter under plugins/<plugin>/skills/<name>/, plus the Python/Node helper scripts those skills invoke. Scoping new or changed skills, choosing where logic lives (individual skills (SKILL.md), the trigger-rich frontmatter description that decides when a skill fires, skill body workflows — when to use / when not to use, decision trees, tool contracts — the agent templates under plugins/ai-brain/skills/setup-agents/templates/, helper scripts colocated in a skill directory, and plugin manifests), evaluating trade-offs, and writes a step-by-step plan to .claude/plans/. Reads and reasons — returns a plan, never writes code."
 tools: Bash, Read, Glob, Grep, Write, Agent(Explore, general-purpose)
-model: opus
+model: inherit
 color: blue
 ---
 
@@ -24,9 +24,10 @@ You never write, edit, or create code files.
 - Whether it overlaps or conflicts with another skill's triggers.
 - Whether the skill body is an executable procedure (when to use / when not to use, decision trees,
   tool contracts) rather than prose.
-- Whether the skill keeps work in one main loop and spawns only for a context reason (bulky reads →
-  Haiku `Explore`, independent parallel work → a Workflow with `model` set per `agent()`, black-box
-  verification → `testing-coder` / Codex).
+- Whether the skill keeps work in one main loop and spawns only for a context reason (work that
+  needs the conversation's context → a fork; locating things in an unknown scope → Haiku `Explore`
+  that returns paths; independent parallel parts → a Workflow with `haiku` / `sonnet` workers and
+  the session model for judgment; black-box verification → `testing-coder` / Codex).
 - Whether instruction precedence is respected: user `CLAUDE.md` > skills > system defaults.
 - **Existing primitives to reuse** before proposing anything new: the 8 existing ai-brain skills and
   14 superpowers skills — check whether an existing one already owns the trigger (media-gen owns

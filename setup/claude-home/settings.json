@@ -6,6 +6,7 @@
     ],
     "defaultMode": "bypassPermissions"
   },
+  "model": "opus",
   "statusLine": {
     "type": "command",
     "command": "node ~/.claude/statusline-command.js",

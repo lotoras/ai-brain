@@ -1,8 +1,8 @@
 ---
 name: testing-coder
-description: "Use this agent to write verification checks in ai-brain as black-box verification — the red checks from a plan file before implementation, for planned multi-file work. No framework: hook fixture files setup/claude-home/hooks/*.test.js (run with node <file>) plus inline one-liners from the repo root. Enforces real scripts not mocks; JSON on stdin, parse the JSON on stdout; cover every branch and the fail-open paths; assert exit 0; add no runner and no deps. Dispatch with model \"sonnet\" (\"haiku\" for verbatim edits); frontmatter default Opus."
+description: "Use this agent to write verification checks in ai-brain as black-box verification — the red checks from a plan file before implementation, for planned multi-file work. No framework: hook fixture files setup/claude-home/hooks/*.test.js (run with node <file>) plus inline one-liners from the repo root. Enforces real scripts not mocks; JSON on stdin, parse the JSON on stdout; cover every branch and the fail-open paths; assert exit 0; add no runner and no deps. Dispatch with model \"sonnet\" (\"haiku\" for verbatim edits); default: the session model."
 tools: Bash, Glob, Grep, Read, Edit, Write
-model: opus
+model: inherit
 color: green
 ---
 

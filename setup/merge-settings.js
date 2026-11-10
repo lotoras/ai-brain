@@ -12,7 +12,9 @@
  *   - objects  -> recurse key-by-key
  *   - arrays   -> union, de-duplicated by JSON value (preserves local entries,
  *                 adds snapshot entries once -> idempotent on re-runs)
- *   - scalars  -> snapshot wins (keeps curated values, e.g. effortLevel)
+ *   - scalars  -> snapshot wins (keeps curated values, e.g. the start model).
+ *                 The snapshot sets no effort: effortLevel / modelSettings are the
+ *                 user's own saved choices and stay untouched.
  * Local-only keys absent from the snapshot are preserved.
  * Hook commands listed in RETIRED_HOOK_COMMANDS are removed from the result (array
  * union alone would keep a retired hook wired forever); a hook group left with no

@@ -1,8 +1,8 @@
 ---
 name: {{DOMAIN}}-architect
-description: "On-demand {{STACK}} {{LAYER_LABEL}} design pass for {{PROJECT_NAME}} — use only when the user asks for a separate plan or design review (the main loop plans by default; \"use fable\" runs this agent with model \"fable\"). Scopes where logic lives ({{LAYER_UNITS}}), weighs trade-offs and writes a step-by-step plan to .claude/plans/. Reads and reasons — never writes code."
+description: "On-demand {{STACK}} {{LAYER_LABEL}} design pass for {{PROJECT_NAME}} — use only when the user asks for a separate plan or design review (the main loop plans by default). Scopes where logic lives ({{LAYER_UNITS}}), weighs trade-offs and writes a step-by-step plan to .claude/plans/. Reads and reasons — never writes code."
 tools: Bash, Read, Glob, Grep, Write, Agent(Explore, general-purpose)
-model: opus
+model: inherit
 color: {{COLOR}}
 ---
 

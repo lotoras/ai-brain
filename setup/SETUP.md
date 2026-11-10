@@ -70,8 +70,8 @@ the `setup-brain` skill runs the script and walks you through the logins.
 
 ### Session policy injection
 A `SessionStart` hook (`~/.claude/hooks/session-model-guard.js`) injects the Workflow tool opt-in into
-every session, plus a short "work in one main loop" policy for Opus, Fable 5 and unknown models
-(Sonnet/Haiku get the opt-in only). Tests: `node claude-home/hooks/session-model-guard.test.js`.
+every session, plus a short "work in one main loop" policy for Opus, Fable, Sonnet and unknown
+models (Haiku gets the opt-in only). It never reads or questions the effort level. Tests: `node claude-home/hooks/session-model-guard.test.js`.
 6. **`clauded` launcher** — PowerShell `$PROFILE` function, `~/.bashrc` alias, and
    `~/.local/bin/clauded.cmd` (all = `claude --dangerously-skip-permissions`).
 

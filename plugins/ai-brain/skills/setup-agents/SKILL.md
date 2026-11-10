@@ -14,10 +14,11 @@ itself. Agents exist only where a split is by **context**, not by role:
 
 | Agent(s) | Used for | Tools | Model |
 |---|---|---|---|
-| `testing-coder` (+ `browser-testing-coder` if e2e) | **black-box verification** — red tests from the plan for planned multi-file work; test infrastructure | read+write: `Bash, Glob, Grep, Read, Edit, Write` | `opus` frontmatter; dispatched `sonnet` (`haiku` for verbatim edits) |
-| `<domain>-coder` | **parallel fan-out** — independent files/layers in a Workflow, many-file mechanical edits | read+write | `opus` frontmatter; dispatched `sonnet` (well-specified) or `haiku` (verbatim) |
-| `<domain>-architect`, `testing-architect` (+ `browser-testing-architect`) | **on-demand** design / test-plan pass when the user asks (or "use fable" → `model: "fable"`) | read-only + explore dispatch: `Bash, Read, Glob, Grep, Write, Agent(Explore, general-purpose)` | `opus` |
-| `Explore` / `general-purpose` dispatches (not provisioned) | **bulky reads** whose raw output isn't needed | — | `haiku` |
+| `testing-coder` (+ `browser-testing-coder` if e2e) | **black-box verification** — red tests from the plan for planned multi-file work; test infrastructure | read+write: `Bash, Glob, Grep, Read, Edit, Write` | `inherit` frontmatter (the session model); dispatched `sonnet` (`haiku` for verbatim edits) |
+| `<domain>-coder` | **parallel fan-out** — independent files/layers in a Workflow, many-file mechanical edits | read+write | `inherit` frontmatter (the session model, for parts that need judgment); dispatched `sonnet` (well-specified) or `haiku` (verbatim) |
+| `<domain>-architect`, `testing-architect` (+ `browser-testing-architect`) | **on-demand** design / test-plan pass when the user asks | read-only + explore dispatch: `Bash, Read, Glob, Grep, Write, Agent(Explore, general-purpose)` | `inherit` (the session model) |
+| `Explore` dispatches (not provisioned) | **locating** things in an unknown scope — returns paths and line ranges, not conclusions | — | `haiku` |
+| fork (not provisioned) | a side task or a second approach that needs **this conversation's context** | same as the session | the session model |
 
 Split per **layer** only when the project genuinely has more than one (e.g. backend + frontend →
 two architect/coder pairs). A mono-layer project gets a single pair. Never invent layers.

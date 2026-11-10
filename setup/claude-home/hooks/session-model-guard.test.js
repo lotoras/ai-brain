@@ -16,6 +16,15 @@ const path = require('path');
 const HOOK = path.join(__dirname, 'session-model-guard.js');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'smg-test-'));
 
+// A project dir whose settings name Fable and a saved effort — the hook must take
+// the model from it and must ignore the effort.
+const FABLE_CWD = path.join(HOME, 'fable-project');
+fs.mkdirSync(path.join(FABLE_CWD, '.claude'), { recursive: true });
+fs.writeFileSync(
+  path.join(FABLE_CWD, '.claude', 'settings.json'),
+  JSON.stringify({ model: 'claude-fable-5-2', effortLevel: 'max' })
+);
+
 function runRaw(input, env) {
   const r = spawnSync(process.execPath, [HOOK], {
     input, encoding: 'utf8',
@@ -32,20 +41,29 @@ function context(fields, env) {
 
 const OPT_IN = /SESSION_WORKFLOW_POLICY/;
 const LOOP = /Work in one main loop/;
-const STALE = /strict orchestrator|Never Edit\/Write|cheapest tier|when in doubt, workflow/;
-const WARN = /effortLevel "high"/;
+const STALE = /strict orchestrator|Never Edit\/Write|cheapest tier|when in doubt, workflow|Opus for judgment|Fable 5(?!\.)/;
+// Any trace of the retired effort question.
+const WARN = /effortLevel|keep it\?|Switch to/;
 
 const cases = [
   ['opus: opt-in + single loop', { model: 'claude-opus-5-5' }, null, (c) => OPT_IN.test(c) && LOOP.test(c) && /Opus session/.test(c)],
-  ['fable: opt-in + single loop', { model: 'claude-fable-5-1' }, null, (c) => OPT_IN.test(c) && LOOP.test(c) && /Fable 5 session/.test(c)],
-  ['sonnet: opt-in only', { model: 'claude-sonnet-5-5' }, null, (c) => OPT_IN.test(c) && !LOOP.test(c)],
+  ['fable: opt-in + single loop', { model: 'claude-fable-5-2' }, null, (c) => OPT_IN.test(c) && LOOP.test(c) && /Fable session/.test(c)],
+  ['sonnet: opt-in + single loop', { model: 'claude-sonnet-5-5' }, null, (c) => OPT_IN.test(c) && LOOP.test(c) && /Sonnet session/.test(c)],
   ['haiku: opt-in only', { model: { id: 'claude-haiku-5-5' } }, null, (c) => OPT_IN.test(c) && !LOOP.test(c)],
   ['unknown: opt-in + single loop + model note', {}, null, (c) => OPT_IN.test(c) && LOOP.test(c) && /could not be read/.test(c)],
-  ['no stale pipeline wording (fable)', { model: 'claude-fable-5-1' }, null, (c) => !STALE.test(c)],
-  ['no stale pipeline wording (opus)', { model: 'claude-opus-5-5' }, null, (c) => !STALE.test(c)],
-  ['fable high effort on startup warns', { model: 'claude-fable-5-1' }, { CLAUDE_CODE_EFFORT_LEVEL: 'high' }, (c) => WARN.test(c)],
-  ['fable high effort on resume does not warn', { model: 'claude-fable-5-1', source: 'resume' }, { CLAUDE_CODE_EFFORT_LEVEL: 'high' }, (c) => !WARN.test(c)],
-  ['opus high effort does not warn', { model: 'claude-opus-5-5' }, { CLAUDE_CODE_EFFORT_LEVEL: 'high' }, (c) => !WARN.test(c)],
+  ['model from the settings cascade', { cwd: FABLE_CWD }, null, (c) => /Fable session/.test(c)],
+  ['no stale wording (fable)', { model: 'claude-fable-5-2' }, null, (c) => !STALE.test(c)],
+  ['no stale wording (opus)', { model: 'claude-opus-5-5' }, null, (c) => !STALE.test(c)],
+  ['no stale wording (sonnet)', { model: 'claude-sonnet-5-5' }, null, (c) => !STALE.test(c)],
+  ['no stale wording (unknown)', {}, null, (c) => !STALE.test(c)],
+  ['spawn rule names the fork', { model: 'claude-opus-5-5' }, null, (c) => /fork/.test(c)],
+  ['Haiku Explore locates only', { model: 'claude-opus-5-5' }, null, (c) => /paths and line ranges, not conclusions/.test(c)],
+  ['judgment parts run on the session model', { model: 'claude-fable-5-2' }, null, (c) => /runs on the session model/.test(c)],
+  ['fable high effort: no question', { model: 'claude-fable-5-2' }, { CLAUDE_CODE_EFFORT_LEVEL: 'high' }, (c) => !WARN.test(c)],
+  ['fable xhigh effort: no question', { model: 'claude-fable-5-2' }, { CLAUDE_CODE_EFFORT_LEVEL: 'xhigh' }, (c) => !WARN.test(c)],
+  ['fable max effort: no question', { model: 'claude-fable-5-2' }, { CLAUDE_CODE_EFFORT_LEVEL: 'max' }, (c) => !WARN.test(c)],
+  ['fable max effort in settings: no question', { cwd: FABLE_CWD }, null, (c) => !WARN.test(c)],
+  ['unknown model: no effort note', {}, { CLAUDE_CODE_EFFORT_LEVEL: 'xhigh' }, (c) => !/effort appears/.test(c) && !WARN.test(c)],
 ];
 
 let failed = 0;

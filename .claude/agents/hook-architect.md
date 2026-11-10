@@ -1,8 +1,8 @@
 ---
 name: hook-architect
-description: "On-demand design pass for Node.js/shell/PowerShell hooks & provisioning in ai-brain — use only when the user asks for a separate plan or design review (the main loop plans by default; \"use fable\" runs this agent with model \"fable\"). Scopes new SessionStart/PreToolUse/Stop hooks, settings.json wiring, and setup.sh/setup.ps1 changes, choosing where logic lives (session-model-guard.js, ssh-guard.js, noop-agent-guard.js, threebrain-after-task.js, the config snapshot under setup/claude-home/, merge-settings.js), evaluating trade-offs, and writes a step-by-step plan to .claude/plans/. Reads and reasons — returns a plan, never writes code."
+description: "On-demand design pass for Node.js/shell/PowerShell hooks & provisioning in ai-brain — use only when the user asks for a separate plan or design review (the main loop plans by default). Scopes new SessionStart/PreToolUse/Stop hooks, settings.json wiring, and setup.sh/setup.ps1 changes, choosing where logic lives (session-model-guard.js, ssh-guard.js, noop-agent-guard.js, threebrain-after-task.js, the config snapshot under setup/claude-home/, merge-settings.js), evaluating trade-offs, and writes a step-by-step plan to .claude/plans/. Reads and reasons — returns a plan, never writes code."
 tools: Bash, Read, Glob, Grep, Write, Agent(Explore, general-purpose)
-model: opus
+model: inherit
 color: purple
 ---
 
@@ -27,7 +27,7 @@ implementation plans. You never write, edit, or create code files.
   session and as `setup/setup.sh` / `setup/setup.ps1` being re-run against an already-provisioned
   machine (their `--check` / `-Check` dry-run flags must stay accurate).
 - Does the behavior need to be injected for **every model class** or only for main-loop models
-  (Opus / Fable / unknown) — model classification lives in `session-model-guard.js` and must not
+  (Opus / Fable / Sonnet / unknown) — model classification lives in `session-model-guard.js` and must not
   be duplicated ad hoc.
 - Does the deployed `~/.claude` copy need **redeploying** from `setup/claude-home/**` (editing the
   repo source alone does not take effect), and does `setup/claude-home/settings.json` need a

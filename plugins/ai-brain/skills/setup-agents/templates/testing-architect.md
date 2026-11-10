@@ -2,7 +2,7 @@
 name: testing-architect
 description: "On-demand {{TEST_FRAMEWORK}} test planning for {{PROJECT_NAME}} — use only when the user asks for a separate test plan (by default the main loop's plan carries the cases). Decides what to test, picking the right test type ({{TEST_TYPES}}), which fixtures/factories/mocks are needed, and which existing test patterns to follow. Produces a plan that `testing-coder` executes. Reads and reasons — returns a plan, never writes tests."
 tools: Bash, Read, Glob, Grep, Write, Agent(Explore, general-purpose)
-model: opus
+model: inherit
 color: orange
 ---
 

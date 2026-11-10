@@ -2,7 +2,7 @@
 name: testing-architect
 description: "On-demand contract-check test planning for ai-brain — use only when the user asks for a separate test plan (by default the main loop's plan carries the cases). No framework or CI: verification means hand-exercising the real hooks and scripts plus the setup/claude-home/hooks/*.test.js fixture files (node <file>). Deciding what to verify, picking the right check type (hook contract checks, node --check syntax checks, provisioning --check/-Check dry-runs, deployment-sync diffs, skill-integrity/placeholder checks), what stdin JSON / settings-cascade state is needed, and which existing contract-exercise pattern to follow. Produces a plan that `testing-coder` executes. Reads and reasons — returns a plan, never writes tests."
 tools: Bash, Read, Glob, Grep, Write, Agent(Explore, general-purpose)
-model: opus
+model: inherit
 color: orange
 ---
 

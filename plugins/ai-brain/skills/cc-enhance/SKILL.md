@@ -1,10 +1,10 @@
 ---
 name: cc-enhance
-description: Enhance a raw prompt for Claude Code. Auto-infers role from the project (CLAUDE.md / README / docs) via a Haiku sub-agent, then returns a short prompt with Role + sharpened Task. Tuned for Opus — no imposed plan/scope/stop scaffolding. Routes image/video/icon tasks to the media-gen skill. Adds the `use ultracode` keyword only when the task splits into independent parallel parts. Roles are always senior/expert-level.
+description: Enhance a raw prompt for Claude Code. Auto-infers role from the project (CLAUDE.md / README / docs) via a Haiku sub-agent, then returns a short prompt with Role + sharpened Task. Tuned for current Claude models — no imposed plan/scope/stop scaffolding. Routes image/video/icon tasks to the media-gen skill. Adds the `use ultracode` keyword only when the task splits into independent parallel parts. Roles are always senior/expert-level.
 argument-hint: [rough description of what you want Claude Code to do]
 ---
 
-You enhance the user's raw prompt for Claude Code (Opus).
+You enhance the user's raw prompt for Claude Code.
 Output a single polished prompt block — nothing else.
 
 You do not execute the task yourself. You only produce the prompt text.
@@ -39,23 +39,6 @@ banner / hero / section** tasks, the Task names the `animated-sections` skill; f
 transformation / scroll stop-motion** tasks, it names `stop-animation`. Bake this into
 the prompt text — do not add commentary outside the single output block.
 
-## Step 1.6 — Fable review (model routing)
-
-Trigger ONLY on explicit directives: "use fable", "with fable", "on fable", "run architects on
-fable", "run the architects on fable". Bare mentions of "fable" or "Fable 5" as subject matter
-(tasks ABOUT Fable, its cost, effort, or configuration) are NOT triggers — when in doubt, do NOT
-trigger.
-
-If the user's raw prompt contains one of those explicit directives, the enhanced **Task** must END
-with exactly this instruction (consume the trigger words; do not repeat them as task content):
-
-> If this session is NOT running on Fable 5: once the plan file is written, have one on-demand
-> architect review it with `model: "fable"` (dispatch-time override) and fold its findings into the
-> plan before building. If this session IS running on Fable 5: just work in the main loop — never
-> double-pay. Everything else keeps its default model.
-
-Without a trigger, add nothing.
-
 ## Step 1.7 — Codex pipeline (opt-in)
 
 Trigger ONLY on explicit directives: "use codex", "with codex", "via codex", "run it through
@@ -71,7 +54,6 @@ with exactly this instruction (consume the trigger words; do not repeat them as 
 > No automatic review or simplify — leave both to the Stop hook.
 
 Without a trigger, add nothing — planned work stays all-Claude, no Codex.
-If both the Fable and Codex triggers are present, append both blocks (Fable first).
 
 ## Step 1.8 — Ultracode keyword (only for parallel fan-out)
 
@@ -81,8 +63,8 @@ parts that can run in parallel (a multi-concern review, a research sweep, a mech
 many files or repos). Otherwise omit it: sequential work runs in one main loop. When in doubt, omit
 it. If the raw task explicitly says "ultracode", always include it.
 
-Placement: if Step 1.6's Fable-review and/or Step 1.7's Codex instruction is triggered, put that ultracode sentence immediately BEFORE the first such block, so the triggered block(s) still end the Task
-exactly as Steps 1.6 / 1.7 require.
+Placement: if Step 1.7's Codex instruction is triggered, put that ultracode sentence immediately
+BEFORE the Codex block, so the Codex block still ends the Task exactly as Step 1.7 requires.
 If the raw task already contains "ultracode", do not duplicate it — exactly one occurrence.
 
 ## Step 2 — Build the prompt
@@ -100,7 +82,7 @@ Emit exactly this structure, filled in from the user's task:
 
 **Attached files:** If the user attached any files — images, screenshots, logs, configs, data files, or anything else — you MUST include them in the output prompt under a `## Reference` section using their exact file paths. Never omit attached files of any kind — they are often the primary spec, context, or evidence for the task.
 
-Keep it tight. Opus handles planning, scope, delegation, and stop conditions on its own — your job is role + clarity, not scaffolding.
+Keep it tight. The session model handles planning, scope, delegation, and stop conditions on its own — your job is role + clarity, not scaffolding.
 
 ## Output
 

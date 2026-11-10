@@ -27,7 +27,7 @@ Your job: detect the trigger, fire the right delegate, return its output. Do not
 | "create / generate / make / draw an image, icon, logo, illustration, or video" | Use the **media-gen** skill (Codex image generation; ChatGPT in Chrome as fallback; "via ChatGPT" still means Codex) — **one asset at a time** (OpenRouter = video, or images only on explicit "use OpenRouter" — see media-gen) |
 | "pixel art", "sprite", "tileset", "8-bit / 16-bit" asset | Use the **pixel-art** skill |
 | Edit/write/refactor touching `src/auth/**`, `**/migrations/**`, or `**/billing/**` | **Forced** `/codex:adversarial-review` after the edit, before reporting done |
-| Anything else — including large-context repo scans / "find all uses" | Stay asleep. Let Claude (Opus, 1M context) answer directly, or fire a Codex review if rigor is needed. |
+| Anything else — including large-context repo scans / "find all uses" | Stay asleep. Let Claude (the session model, 1M context) answer directly, or fire a Codex review if rigor is needed. |
 
 ## Hard rules
 
@@ -41,7 +41,7 @@ Your job: detect the trigger, fire the right delegate, return its output. Do not
 ## Orchestration — best flow across the brains
 
 **Who's who**
-- **Claude (you, Opus)** — orchestrator + implementer, and the **large-context brain** (1M-token window): whole-repo reasoning, cross-file traces, and code/text analysis are yours, not a delegate's. Hold the conversation, decide what to delegate, integrate results, own the final action and the user-facing summary — and own **Simplify**, which runs (last, on Opus) only when the user picks it in the Stop hook.
+- **Claude (you, the session model)** — orchestrator + implementer, and the **large-context brain** (1M-token window): whole-repo reasoning, cross-file traces, and code/text analysis are yours, not a delegate's. Hold the conversation, decide what to delegate, integrate results, own the final action and the user-facing summary — and own **Simplify**, which runs (last, on Opus) only when the user picks it in the Stop hook.
 - **Codex** — the decorrelated checker: **test author** (spec-first, red tests from the plan — only in the opt-in "use codex" pipeline), **reviewer** (review, adversarial review — only on a phrase, sensitive-path, or Stop-hook trigger), and **rescuer** (deep root-cause, a second implementation opinion). Reach for rigor.
 - **ChatGPT (in-browser)** — multimodal perception Claude lacks (video / audio / YouTube). Not a text-reasoning or large-context delegate.
 - **media-gen** — *create* finished image/icon assets via Codex (ChatGPT-in-Chrome fallback) and video via OpenRouter.
@@ -52,7 +52,7 @@ Your job: detect the trigger, fire the right delegate, return its output. Do not
 2. Want pixel art / a sprite / a tileset? → **pixel-art** skill.
 3. Have **video / audio / a YouTube URL** to understand (media you can't read as text)? → **ChatGPT in-browser** (upload the file or paste the link).
 4. Needs review / adversarial check / rescue / second opinion — or you edited a sensitive path? → **Codex**.
-5. Otherwise — including large-context text scans and cross-repo traces — → **do it yourself** (you're Opus with 1M context). Don't delegate the trivial.
+5. Otherwise — including large-context text scans and cross-repo traces — → **do it yourself** (the session model has a 1M context). Don't delegate the trivial.
 
 **Hand off well**
 - **Scoped, stateless prompts.** Give the delegate exactly the files/paths/question it needs — not the whole transcript. Return only the conclusion to the user.
@@ -107,6 +107,6 @@ Return (≤200 words): test files created (paths), the test command, and the red
 - User: *"I've tried 3 times to fix this race condition, you take it"* → fire `/codex:rescue fix the race condition in <file>`.
 - User: *"watch ./demo.mp4 and tell me what's wrong with the checkout flow"* → open ChatGPT in-browser, upload the clip (claude-in-chrome `file_upload`), ask, and bring back its read.
 - User: *"make me an icon of a gear and a bell"* → use **media-gen**, generate the gear first (prompt → download → process), then the bell — one at a time.
-- User: *"scan the whole repo for dead code"* → handle it yourself (Opus, 1M context); escalate to `/codex:review` only if you want a rigor pass.
+- User: *"scan the whole repo for dead code"* → handle it yourself (the session model, 1M context); escalate to `/codex:review` only if you want a rigor pass.
 - User: *"add a new admin route"* (no trigger) → handle directly, skill stays asleep.
 - User: *"update the password hashing in src/auth/Hasher.php"* → edit normally, then fire `/codex:adversarial-review` before reporting done (forced sensitive-path rule).

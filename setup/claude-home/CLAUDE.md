@@ -1,19 +1,27 @@
 # Global notes
 
 ## Working style: one main loop
-Work in one main loop by default — every session model, Fable 5 included: read, plan, edit, run the
+Work in one main loop by default — every session model, Fable included: read, plan, edit, run the
 checks and verify yourself, loading skills and tools on demand. For multi-step work, write
 `.claude/plans/<slug>.md` first (with acceptance criteria) and revise it as results come in.
 
-Spawn only for a context reason, never to split by role (architect → coder → verifier):
-- **Bulky reads** whose raw output isn't needed (unknown-scope sweeps, big logs, git archaeology)
-  → Haiku `Explore`, ≤300-word return. Known files (1–3) you read yourself.
-- **Independent parallel work** that benefits from fresh contexts (multi-concern review, research
-  across sources, mechanical edits across many files) → a Workflow; every `agent()` sets `model`
-  or `agentType` (Haiku for sweeps and verbatim edits, Sonnet for well-specified coding, Opus for
-  judgment).
-- **Black-box verification**: red tests from the plan by `testing-coder` (Codex when I say
-  "use codex") for planned multi-file work, or a Codex review.
+Spawn only for a context reason, never to split by role (architect → coder → verifier). First ask:
+does the agent need this conversation's context?
+- **Yes** → do it in the main loop, or use a fork (`subagent_type: "fork"`: same model, shared
+  cache) for a side task or a second approach.
+- **No, and you only need to know where something is** (unknown scope, big logs, git
+  archaeology) → Haiku `Explore` that returns paths and line ranges, not conclusions, ≤300 words.
+  What you must understand, you read yourself, once. Known files you read yourself.
+- **No, and the parts are independent** (multi-concern review, many-file edit, research across
+  sources) → a Workflow of fresh workers. Choose each worker's model by the judgment the part
+  needs: `haiku` for verbatim edits, `sonnet` for well-specified coding, and no model for
+  review, design or debugging (it then runs on the session model). If you already read the
+  files to plan the work, do it yourself or fork.
+- **It must not see how the work was done** → black-box check: red tests from the plan by
+  `testing-coder` (Codex when I say "use codex") for planned multi-file work, or a Codex review.
+
+Effort: forks and session-model workers keep the session's effort; never set `effort` on them.
+Haiku and Sonnet workers use their own level.
 
 Briefs for spawned agents are self-contained (objective, paths, findings, output format); returns
 are `Result / Files changed / Deviations / Open questions`, ≤200 words. Project `*-architect` /
@@ -23,6 +31,11 @@ work: end the turn (it notifies you); never spawn a placeholder agent (`noop-age
 The Workflow tool only accepts an opt-in delivered as session context, so `session-model-guard`
 injects it as `SESSION_WORKFLOW_POLICY` at every session start. Keep that block in sync with this
 section.
+
+## Model choice
+I choose the model and the effort myself at session start: Opus (default), Fable for hard or
+hand-off tasks, Sonnet for fast work. Do not question that choice, and do not switch the model
+inside a session.
 
 ## How to talk to me (any project)
 Write about 80% of the way to ASD-STE100 (Simplified Technical English):
@@ -74,9 +87,6 @@ done. Codex unavailable → `testing-coder` writes the tests. Codex (default `gp
 review/rescue, pinned in `~/.codex/config.toml`; tests use `gpt-6.1-sol` @ medium (high for risky
 domains) per call) runs on the ChatGPT subscription only (forced) and reads the project's CLAUDE.md
 as its project doc — never use the plugin's stale `spark` alias; keep its stop-review gate off.
-
-**"use fable"** (explicit directive only): in a non-Fable session, have one on-demand architect
-review the plan file with `model: "fable"`; in a Fable 5 session just work in the loop.
 
 ## After-task pass
 After finishing any task that **changed code**, the `threebrain-after-task` Stop hook asks whether

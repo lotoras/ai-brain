@@ -2,7 +2,7 @@
 name: browser-testing-architect
 description: "On-demand BROWSER (end-to-end) test planning for {{PROJECT_NAME}} — use only when the user asks for a separate e2e test plan; — {{E2E_TOOLING}} flows. Designs user-journey scenarios, wait/hydration strategies, selector choices ({{SELECTOR_PRIORITY}}), and cleanup. Produces a plan that `browser-testing-coder` executes. For unit/feature tests, use `testing-architect` instead. Reads and reasons — returns a plan, never writes tests."
 tools: Bash, Read, Glob, Grep, Write, Agent(Explore, general-purpose)
-model: opus
+model: inherit
 color: yellow
 ---
 

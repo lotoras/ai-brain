@@ -1,8 +1,8 @@
 ---
 name: {{DOMAIN}}-coder
-description: "Use this agent for implementing {{STACK}} {{LAYER_LABEL}} code in {{PROJECT_NAME}} — {{CODE_UNITS}}. Use for parallel fan-out — independent files or layers side by side in a Workflow, or a many-file mechanical edit; sequential work stays in the main loop. Executes a plan file or an exact brief. Enforces {{KEY_CONVENTIONS_SHORT}}. Dispatch with model \"sonnet\" (well-specified) or \"haiku\" (verbatim edits); frontmatter default Opus."
+description: "Use this agent for implementing {{STACK}} {{LAYER_LABEL}} code in {{PROJECT_NAME}} — {{CODE_UNITS}}. Use for parallel fan-out — independent files or layers side by side in a Workflow, or a many-file mechanical edit; sequential work stays in the main loop. Executes a plan file or an exact brief. Enforces {{KEY_CONVENTIONS_SHORT}}. Dispatch with model \"sonnet\" (well-specified) or \"haiku\" (verbatim edits); default: the session model."
 tools: Bash, Glob, Grep, Read, Edit, Write
-model: opus
+model: inherit
 color: {{COLOR}}
 ---
 
