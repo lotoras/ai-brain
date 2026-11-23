@@ -14,6 +14,13 @@ Scope: the `ssh-guard` hook denies ssh-family calls inside the CMS folders by de
 - Git's OpenSSH `C:/Program Files/Git/usr/bin/ssh.exe` uses `~/.ssh/id_ed25519` (OpenSSH key), NOT Pageant.
 - PuTTY key: `G:/My Drive/PuttyKeys/private.ppk` (Drive mirror: `C:/Users/lukar/Google Drive/PuttyKeys/private.ppk`). Use whichever exists.
 
+## Pageant not running or key not loaded → STOP and ask
+If Pageant is not running, or the probe in step 1 fails because the key isn't loaded, **stop and
+ask the user to load it** (step 2 opens the Pageant passphrase dialog for them). Wait for them.
+Do NOT try another route: no OpenSSH / `~/.ssh` keys, no other key files, no password auth, no
+WSL/Git ssh, no killing or restarting Pageant over and over, no "let me try a different way".
+If the user hasn't loaded the key when the poll ends, stop again and ask. Don't keep going.
+
 ## 1. Check the agent
 ```bash
 tasklist //FI "IMAGENAME eq pageant.exe"
@@ -29,7 +36,8 @@ Start Pageant detached with the .ppk:
 powershell -NoProfile -Command "Start-Process 'C:/Program Files/PuTTY/pageant.exe' -ArgumentList '\"G:/My Drive/PuttyKeys/private.ppk\"'"
 ```
 Tell the user to type the passphrase into the Pageant dialog (may be behind other windows).
-Then poll the probe every ~3 s for up to ~90 s. Never ask for the passphrase in chat; never put
+Then poll the probe every ~3 s for up to ~90 s. If it still fails, stop and ask the user (see
+"Pageant not running" above). Do not fall back to another method. Never ask for the passphrase in chat; never put
 it on a command line.
 
 ## 3. Run commands
@@ -45,7 +53,8 @@ No interactive shells (the Bash tool has no TTY). Chain commands in one quoted s
 or pass `-hostkey <fingerprint>` only with a fingerprint the user confirmed.
 Never auto-accept or pipe "y".
 
-## OpenSSH alternative
+## OpenSSH alternative (only when the user asks for it)
+Never use this as a fallback when Pageant is down. Only use it when the user asks for it.
 `ssh -o BatchMode=yes user@host "cmd"` with `~/.ssh/id_ed25519`, for hosts that trust that key.
 
 ## Safety

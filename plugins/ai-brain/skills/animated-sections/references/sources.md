@@ -5,10 +5,10 @@ URLs and pins below are pre-verified; fetch item URLs only when the MCP and CLI 
 On Windows, register the two stdio servers from PowerShell with `-- cmd /c npx -y …` (Git Bash rewrites `/c`).
 
 ## shadcn CLI + MCP (the hub)
-- **Register:** `claude mcp add --scope user shadcn -- npx -y shadcn@latest mcp` (stdio). Tools: search, list, view, examples across registries.
+- **Register:** `claude mcp add --scope user shadcn -- npx -y shadcn@4.22.0 mcp` (stdio). Tools: search, list, view, examples across registries.
 - **Cost:** free, no key. CLI 4.22.0 resolves namespaced registries from its built-in index (`https://ui.shadcn.com/r/registries.json`); no `components.json` needed to search or view.
 - **Good for:** every code-route effect below. **Stack:** React + Tailwind (+ motion) with a bundler for `npx shadcn add`; otherwise port.
-- **Fallback (no MCP):** `npx -y shadcn@latest search @magicui -q "hero"`, `npx -y shadcn@latest view @react-bits/SplitText-JS-CSS` (prints item JSON with `files[].content` and `dependencies`), or curl the item URL.
+- **Fallback (no MCP):** `npx -y shadcn@4.22.0 search @magicui -q "hero"`, `npx -y shadcn@4.22.0 view @react-bits/SplitText-JS-CSS` (prints item JSON with `files[].content` and `dependencies`), or curl the item URL.
 - **Registries and item URL patterns:**
   - `@magicui` `https://magicui.design/r/{name}` — marquee, aurora-text, particles, retro-grid, shimmer, hyper-text, border-beam
   - `@aceternity` `https://ui.aceternity.com/registry/{name}.json` — spotlight, beams, aurora background, lamp, sparkles
@@ -19,7 +19,7 @@ On Windows, register the two stdio servers from PowerShell with `-- cmd /c npx -
   - Animated icon sets: `@lucide-animated`, `@heroicons-animated`, `@animateicons`
 
 ## Magic UI MCP
-- **Register:** `claude mcp add --scope user magicui -- npx -y @magicuidesign/mcp@latest` (npm `@magicuidesign/mcp` v2.0.0, stdio).
+- **Register:** `claude mcp add --scope user magicui -- npx -y @magicuidesign/mcp@2.0.0` (npm `@magicuidesign/mcp` v2.0.0, stdio).
 - **Cost:** free, MIT. **Good for:** marquee, aurora text, particles, grids, beams, shimmer. **Stack:** React + Tailwind + motion.
 - **Fallback:** curl `https://magicui.design/r/{name}` or the shadcn CLI with `@magicui`.
 

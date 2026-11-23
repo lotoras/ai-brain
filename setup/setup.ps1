@@ -150,8 +150,8 @@ else {
 }
 # Free design MCP servers, user scope (idempotent: skipped when already registered)
 $mcps = @(
-  @{ name='shadcn';      args=@('--','cmd','/c','npx','-y','shadcn@latest','mcp') },
-  @{ name='magicui';     args=@('--','cmd','/c','npx','-y','@magicuidesign/mcp@latest') },
+  @{ name='shadcn';      args=@('--','cmd','/c','npx','-y','shadcn@4.22.0','mcp') },
+  @{ name='magicui';     args=@('--','cmd','/c','npx','-y','@magicuidesign/mcp@2.0.0') },
   @{ name='lottiefiles'; args=@('--transport','http','https://mcp.lottiefiles.com/mcp'); hint='run /mcp in Claude Code and sign in to lottiefiles once' }
 )
 if($Check){ $mcps | ForEach-Object { Would "claude mcp add --scope user $($_.name) (skipped if already registered)" } }

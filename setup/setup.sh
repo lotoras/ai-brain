@@ -126,8 +126,8 @@ fi
 # Free design MCP servers, user scope (idempotent: skipped when already registered)
 # Git Bash on Windows: Claude launches MCP servers outside Bash, so npx needs the cmd /c shim (as in setup.ps1)
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WINCMD="cmd /c " ;; *) WINCMD="" ;; esac
-MCPS="shadcn|-- ${WINCMD}npx -y shadcn@latest mcp
-magicui|-- ${WINCMD}npx -y @magicuidesign/mcp@latest
+MCPS="shadcn|-- ${WINCMD}npx -y shadcn@4.22.0 mcp
+magicui|-- ${WINCMD}npx -y @magicuidesign/mcp@2.0.0
 lottiefiles|--transport http https://mcp.lottiefiles.com/mcp"
 if [ $CHECK -eq 1 ]; then would "claude mcp add --scope user shadcn magicui lottiefiles (skipped if already registered)"
 else

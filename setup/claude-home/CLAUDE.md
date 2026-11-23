@@ -70,7 +70,8 @@ The `chat-log` Stop hook logs every code-changing turn (prompt, result, files, r
 For "did I do this before / remember when I… / do it like I did there", use the **chat-log** skill.
 
 ## SSH (any project)
-SSH is blocked only inside the SecureIT CMS folders (cms-local, secureit-cms-site-manager, cms-mcp — the `ssh-guard` hook routes those to `/sitemanager`); everywhere else connect via Pageant with the **ssh-pageant** skill.
+SSH is blocked only inside the SecureIT CMS folders (cms-local, secureit-cms-site-manager, cms-mcp — the `ssh-guard` hook routes those to `/sitemanager`); everywhere else connect via Pageant with the **ssh-pageant** skill. If Pageant is not running or the key is not loaded, stop and ask me to load it;
+do not try another way (OpenSSH keys, other keys, passwords).
 
 ## Capability delegates
 See the **threebrain** skill: Codex for review / adversarial / rescue, ChatGPT (in-browser, via

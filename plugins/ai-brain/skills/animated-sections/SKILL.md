@@ -42,7 +42,7 @@ approval and cost gates; never generate paid video from here.
 2. Find candidates with the MCP tools: shadcn MCP (search / view across registries), Magic UI MCP,
    LottieFiles MCP (`schema_search` first to find the public-animation query; never hardcode it).
 3. MCP not connected? Fall back to the CLI (no key, no `components.json` needed):
-   `npx -y shadcn@latest search @<ns> -q "<term>"` and `npx -y shadcn@latest view @<ns>/<item>`,
+   `npx -y shadcn@4.22.0 search @<ns> -q "<term>"` and `npx -y shadcn@4.22.0 view @<ns>/<item>`,
    or curl the registry item URL (patterns in `references/sources.md`).
 4. Ask **one AskUserQuestion round**: 3 options, each = effect name + source item (e.g. `@magicui/marquee`)
    + why it fits the direction + weight/perf note (deps, JS size, WebGL or not).

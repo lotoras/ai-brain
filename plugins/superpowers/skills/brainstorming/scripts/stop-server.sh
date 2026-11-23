@@ -45,9 +45,11 @@ if [[ -f "$PID_FILE" ]]; then
 
   rm -f "$PID_FILE" "${STATE_DIR}/server.log"
 
-  # Only delete ephemeral /tmp directories
-  if [[ "$SESSION_DIR" == /tmp/* ]]; then
-    rm -rf "$SESSION_DIR"
+  # Only delete ephemeral /tmp directories. Resolve symlinks and ".." first so
+  # a path like /tmp/../home/x cannot pass the prefix check; never delete /tmp itself.
+  RESOLVED_DIR="$(realpath -- "$SESSION_DIR" 2>/dev/null || true)"
+  if [[ -n "$RESOLVED_DIR" && "$RESOLVED_DIR" == /tmp/?* ]]; then
+    rm -rf -- "$RESOLVED_DIR"
   fi
 
   echo '{"status": "stopped"}'
