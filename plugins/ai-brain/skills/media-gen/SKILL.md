@@ -82,7 +82,7 @@ Icons get extra handling. Follow the `recolor-icons` skill's **decision tree**:
 1. **Default = leave it dark.** Run `transparent-bg.py` on the result if it is flattened onto
    near-white (ChatGPT/browser output usually is; Codex with `--transparent` may already have alpha) and deliver the **dark, transparent**
    icon. Do **not** auto-apply any brand color.
-2. **Color named** → `recolor-solid.py <file> <hex>` (solid is the default recolor mode).
+2. **Color named** → `recolor-solid.py <file> <hex>` for a monochrome icon; `recolor-replace.py <file> <hex>` (two-tone) for a multi-color icon whose white or other detail must stay.
 3. **"gradient" said** → `recolor.py <file> [start end]`.
 4. **"recolor" with no color** → **ask which color** first.
 Always show a **white-composited preview** so the transparent result is visible, then **advise**:

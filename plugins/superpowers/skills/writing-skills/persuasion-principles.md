@@ -12,9 +12,8 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 **What it is:** Deference to expertise, credentials, or official sources.
 
 **How it works in skills:**
-- Imperative language: "YOU MUST", "Never", "Always"
-- Non-negotiable framing: "No exceptions"
-- Eliminates decision fatigue and rationalization
+- State the rule plainly with its reason: "Write the failing test first, because a test written after the code does not prove it tests the requirement."
+- Keep emphasis (MUST, Never) for one tested rule that is still underweighted. On current Claude models broad emphasis causes over-triggering and rigid behavior.
 
 **When to use:**
 - Discipline-enforcing skills (TDD, verification requirements)

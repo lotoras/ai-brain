@@ -16,7 +16,7 @@ D6 runs on every subsystem and has the highest hit rate per minute. D7 runs on e
 ### Queries → missing columns
 - Start from `tools/column-check.cjs` output (deterministic, handles multi-line chains and transaction closures), then extend it by hand to what the tool skips: relation chains (`$user->shifts()->where(...)`), joins, variables as column names, raw SQL, and validation rules.
 - `where('col')`, `orderBy('col')`, `select`, `pluck('col')`, `$model->col` writes, `$fillable` entries, validation `unique:table,col` / `exists:table,col`, and Resource fields, checked against `tools/schema-map.cjs`.
-- **Do not dismiss a tool miss as a "collection" call without checking where the chain starts.** `Model::...->get([...])` is a query even when the chain spans many lines with closures in between. Only a chain on an already-loaded Collection (`$users->pluck('x')`) is a collection call. On PlanMe a hunter dismissed exactly this and missed `users.shift_type`.
+- **Do not dismiss a tool miss as a "collection" call without checking where the chain starts.** `Model::...->get([...])` is a query even when the chain spans many lines with closures in between. Only a chain on an already-loaded Collection (`$users->pluck('x')`) is a collection call.
 - Watch for: `$appends` accessors (not columns), JSON paths (`col->key`), aliases from `selectRaw`, `withCount` aliases (`x_count`), and columns added by packages (`spatie/*` tables, `notifications`, `jobs`).
 - Impact: a query against a missing column is a runtime SQL error, so it is high or critical by usage. A `$fillable` entry for a missing column → low (it is ignored silently, but it signals drift).
 

@@ -35,7 +35,7 @@ Once per app (subsystem `app`), plus per subsystem for queue, scheduler, and log
 ## D10 pattern catalog (offline)
 
 ### Lockfile facts
-- Framework and runtime: `laravel/framework` major versus support status (L10 security support ended Feb 2025; L11 bug fixes until Sep 2025 and security until Mar 2026; check current dates against https://laravel.com/docs/releases in the report, but do not fetch it). PHP constraint versus installed. Node engine.
+- Framework and runtime: `laravel/framework` major (from composer.lock) versus support status. Laravel gives each major about 18 months of bug fixes and 2 years of security fixes from its release date. State the status in the report and add "confirm at https://laravel.com/docs/releases" (do not fetch it). PHP constraint versus installed. Node engine.
 - Abandoned packages: composer.lock entries with `"abandoned": true` or a replacement name.
 - Known EOL frontend: `vue@2`, `vuex@3`, `laravel-mix` (maintenance mode, Vite is the default since L9.19), `moment`, `@inertiajs/inertia` (pre-1.0 package names), `vue-template-compiler`.
 - Duplicated majors in `package-lock.json` (two copies of vue, two lodash majors) make the bundle larger (link D3).

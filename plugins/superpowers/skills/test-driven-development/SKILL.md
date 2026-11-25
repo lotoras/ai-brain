@@ -32,15 +32,7 @@ Thinking "skip TDD just this once"? Stop. That's rationalization.
 No production code without a failing test first
 ```
 
-Write code before the test? Delete it. Start over.
-
-**In practice:**
-- Don't keep it as "reference"
-- Don't "adapt" it while writing tests
-- Don't look at it
-- Delete means delete
-
-Implement fresh from tests.
+If you wrote implementation code before its test, set that code aside and rebuild it from a failing test. Do not adapt the earlier code while you write the test, because a test written to fit existing code does not prove that it tests the requirement. Only discard code you wrote in this task; ask before you remove the user's code.
 
 ## Red-Green-Refactor
 

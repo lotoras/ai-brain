@@ -23,7 +23,7 @@ Pick the mode:
 - **Prompt mode** — the request is one artifact (a landing page, a poster, a dashboard screen). Output is a palette preview plus one fenced prompt block, no file.
 - If unclear: a whole site means foundation, a single thing means prompt. Do not ask which mode.
 
-Detect **local mode** (the claude-designs toolkit, the local replacement for claude.ai/design, which closes 2026-12-14). It only changes the **target path** foundation mode writes to and what it prints last:
+Detect **local mode** (the claude-designs toolkit, the local replacement for claude.ai/design). It only changes the **target path** foundation mode writes to and what it prints last:
 
 - cwd has `design.json` (a `design/<slug>` branch) — write `project/DESIGN.md`.
 - cwd is the claude-designs toolkit on main (has `design-systems/` and `templates/`, no `design.json`) — write `design-systems/<slug>/DESIGN.md`, with `<slug>` a short kebab-case name derived from the purpose.
@@ -83,7 +83,7 @@ Rules (both modes):
 
 Mood → palette mapping. These rows are starting points to vary from, not values to copy: shift every hex (hue by a few degrees, lightness, saturation) to suit the actual subject, unless the user supplied the hex. Blend when two moods are picked. The rows below the first four cover mood words taken straight from the user's own wording in Step 0, not just the four interview options:
 
-- **Warm/friendly** — a warm light background around `#FAF6F0`, an earthy primary around `#C25B3A` (or an ochre, plum or deep teal that fits the subject better), dark warm text, one muted cool accent.
+- **Warm/friendly** — a warm light background with a visible tint rather than cream (a pale blush around `#F6EBE8` or a light sage around `#EDF0E8`), an earthy primary that fits the subject (an ochre, plum, deep teal or brick around `#A5432F`), dark warm text, one muted cool accent.
 - **Trustworthy/corporate** — white or cool off-white background, a deep blue-leaning primary around `#12305C`, cool grays, one bright accent around `#2F80ED`.
 - **Premium/minimal** — a deep neutral around `#0E0E10` or a pale stone around `#F2EFE9` for the background, one restrained accent around `#C8A96A`.
 - **Playful/energetic** — white background, a saturated primary around `#6C4CF1` or `#FF5A3C` (pick the hue from the subject, not from this row), complementary accent.
@@ -105,7 +105,7 @@ Mapping (pick by dominant mood; if two moods are picked, favor the one with the 
 - **Corporate** → headings Inter Tight, IBM Plex Sans or Public Sans / body IBM Plex Sans, Public Sans or Source Sans 3.
 - **Premium/editorial** → headings Playfair Display, Cormorant Garamond or Newsreader / body Lato, Work Sans or Karla.
 - **Playful** → headings Poppins, Outfit or Bricolage Grotesque / body Nunito Sans, DM Sans or Figtree.
-- **Techy** → headings Sora, IBM Plex Sans or Space Grotesk / body Manrope, IBM Plex Sans or Atkinson Hyperlegible (+ JetBrains Mono for code/data contexts).
+- **Techy** → headings Sora, IBM Plex Sans or Chivo / body Manrope, IBM Plex Sans or Atkinson Hyperlegible (+ JetBrains Mono for code/data contexts).
 - **Natural/calm** → headings Lora or DM Serif Display / body DM Sans, Mulish or Work Sans.
 
 In foundation mode, the type trait of the chosen style direction in `references/anti-defaults.md` takes precedence; pick the closest row above for concrete faces. When the direction calls for a single family (Swiss-minimal), use the same face for headings and body in two weights. Take scale ratio, body size and line-height from the foundation defaults in the same file.

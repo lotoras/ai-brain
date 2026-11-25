@@ -26,7 +26,7 @@ Your job: detect the trigger, fire the right delegate, return its output. Do not
 | Planned multi-file feature/bugfix (after the plan file exists) **and the user said "use codex"** | Run the **Codex pipeline** below — Codex writes the red tests first (`codex:codex-rescue`). Without the trigger: default all-Claude pipeline, no Codex. Neither pipeline auto-runs Review or Simplify — they run only when the user picks them in the Stop hook (or via the review / sensitive-path triggers above) |
 | "create / generate / make / draw an image, icon, logo, illustration, or video" | Use the **media-gen** skill (Codex image generation; ChatGPT in Chrome as fallback; "via ChatGPT" still means Codex) — **one asset at a time** (OpenRouter = video, or images only on explicit "use OpenRouter" — see media-gen) |
 | "pixel art", "sprite", "tileset", "8-bit / 16-bit" asset | Use the **pixel-art** skill |
-| Edit/write/refactor touching `src/auth/**`, `**/migrations/**`, or `**/billing/**` | **Forced** `/codex:adversarial-review` after the edit, before reporting done |
+| Edit/write/refactor touching `src/auth/**`, `**/migrations/**`, or `**/billing/**` | **Forced** Codex adversarial review (see "Invoking Codex from Claude") after the edit, before reporting done |
 | Anything else — including large-context repo scans / "find all uses" | Stay asleep. Let Claude (the session model, 1M context) answer directly, or fire a Codex review if rigor is needed. |
 
 ## Hard rules
@@ -35,7 +35,7 @@ Your job: detect the trigger, fire the right delegate, return its output. Do not
 2. **Pass user phrasing through.** When firing `/codex:rescue` or driving ChatGPT in-browser, include the user's own framing as the argument — don't paraphrase.
 3. **ChatGPT is in-browser only.** Reach ChatGPT through the **claude-in-chrome** MCP (`chatgpt.com`), never an API key. Use it for multimodal perception Claude can't do natively (**video / audio / YouTube** — upload the file or paste the link). Creative concepts and inventive components stay with Claude. Code analysis, large-context text scans, and file review stay with Claude/Codex. This rule is about perception. Image generation "via ChatGPT" goes to the media-gen Codex route (same image model), not the browser.
 4. **One delegate per task — but sequential Codex handoffs are allowed.** Don't run Codex and ChatGPT in *parallel* on the same request unless the user explicitly asks for both opinions. A *sequential* cross-model check is different and encouraged: when the user opted into the Codex pipeline ("use codex") for planned work, Codex has exactly **one** pipeline touchpoint — writing the red tests before implementation (Codex writes tests → Claude implements). Without that opt-in, planned work uses no Codex. A Codex review is **never** a pipeline phase: it fires **only on a trigger** — a review phrase ("review this", "tear this apart"), the sensitive-path rule (#1), or the user's choice in the `threebrain-after-task` Stop hook (Review / Review + Simplify) — never automatically on every diff.
-5. **Silent operation.** Don't preface with "routing to Codex…" — just call the slash command / open the browser. The user reads the delegate's output directly.
+5. **Silent operation.** Don't preface with "routing to Codex…" — just start the delegate (the companion script, the `codex:codex-rescue` agent, or the browser). The user reads the delegate's output directly.
 6. **Serialize generation.** Codex image runs, and browser work (ChatGPT-in-browser) driving one tab, — do it **one at a time** (prompt/upload → wait → capture → next), never parallel tabs or a multi-asset sheet.
 
 ## Orchestration — best flow across the brains
@@ -103,10 +103,10 @@ Return (≤200 words): test files created (paths), the test command, and the red
 
 ## Examples
 
-- User: *"check over your work on the auth refactor"* → fire `/codex:review`, return its verdict.
+- User: *"check over your work on the auth refactor"* → run the Codex review (see "Invoking Codex from Claude"), return its verdict.
 - User: *"I've tried 3 times to fix this race condition, you take it"* → fire `/codex:rescue fix the race condition in <file>`.
 - User: *"watch ./demo.mp4 and tell me what's wrong with the checkout flow"* → open ChatGPT in-browser, upload the clip (claude-in-chrome `file_upload`), ask, and bring back its read.
 - User: *"make me an icon of a gear and a bell"* → use **media-gen**, generate the gear first (prompt → download → process), then the bell — one at a time.
-- User: *"scan the whole repo for dead code"* → handle it yourself (the session model, 1M context); escalate to `/codex:review` only if you want a rigor pass.
+- User: *"scan the whole repo for dead code"* → handle it yourself (the session model, 1M context); escalate to a Codex review (see "Invoking Codex from Claude") only if you want a rigor pass.
 - User: *"add a new admin route"* (no trigger) → handle directly, skill stays asleep.
-- User: *"update the password hashing in src/auth/Hasher.php"* → edit normally, then fire `/codex:adversarial-review` before reporting done (forced sensitive-path rule).
+- User: *"update the password hashing in src/auth/Hasher.php"* → edit normally, then run the Codex adversarial review (see "Invoking Codex from Claude") before reporting done (forced sensitive-path rule).

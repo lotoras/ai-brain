@@ -86,6 +86,4 @@ Keep it tight. The session model handles planning, scope, delegation, and stop c
 
 ## Output
 
-Output only the enhanced prompt inside a single fenced code block.
-No preamble, no trailing commentary, no explanation.
-Do not narrate intermediate steps — emit nothing until the final code block.
+Output only the enhanced prompt inside a single fenced code block, with no preamble or trailing commentary.

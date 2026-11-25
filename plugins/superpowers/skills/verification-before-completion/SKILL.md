@@ -7,7 +7,7 @@ description: Use when about to claim work is complete, fixed, or passing, before
 
 ## Overview
 
-Claiming work is complete without verification is dishonesty, not efficiency.
+A completion claim is only as good as the verification behind it.
 
 **Core principle:** Evidence before claims, always.
 
@@ -32,7 +32,7 @@ Before claiming any status or expressing satisfaction:
    - If YES: State claim WITH evidence
 5. Only then: Make the claim
 
-Skip any step = lying, not verifying
+If you skip a step, the claim is unverified - say so instead of making it.
 ```
 
 ## Common Failures
@@ -105,12 +105,7 @@ Skip any step = lying, not verifying
 
 ## Why This Matters
 
-From 24 failure memories:
-- your human partner said "I don't believe you" - trust broken
-- Undefined functions shipped - would crash
-- Missing requirements shipped - incomplete features
-- Time wasted on false completion → redirect → rework
-- Violates: "Honesty is a core value. If you lie, you'll be replaced."
+A completion claim without evidence costs the user's trust and causes rework: undefined functions and missing requirements ship, and the work is redone after the user finds the gap.
 
 ## When To Apply
 

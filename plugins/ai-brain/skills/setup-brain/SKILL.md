@@ -34,11 +34,11 @@ machines where `ai-brain` is already installed.
 Walk these in order. Do each, then verify before moving on. **Never handle or store credentials** —
 the user signs in themselves.
 1. **Claude** — `claude` → sign in (Anthropic). Verify: `claude --version` and that it's logged in.
-2. **Codex CLI** — `codex login` (OpenAI / ChatGPT). Powers the `codex` plugin. Verify: `codex --version`.
+2. **Codex CLI** — `codex login` (OpenAI / ChatGPT). Powers the `codex` plugin and media-gen image generation (`codex_image.py`). Verify: `codex --version`.
 3. **Claude-in-Chrome** — have the user install the *Claude in Chrome* extension, then trigger pairing:
    load the browser MCP tools (`ToolSearch select:mcp__claude-in-chrome__switch_browser`), call
    `switch_browser`, and have the user click **Connect** and name the browser (e.g. `luka_computer`).
-   Powers `media-gen`.
+   Powers ChatGPT in-browser (video / audio perception) and the media-gen browser fallback.
 4. **media-gen web login** — open `chatgpt.com` in that Chrome profile and
    have the user sign in (plus `gemini.google.com` if they want Veo video).
 5. **(optional) claude.ai connectors** — Gmail / Calendar / Drive / Stunden at claude.ai, if used.
@@ -47,7 +47,7 @@ the user signs in themselves.
 - `claude plugin list` → the 4 user plugins enabled.
 - `clauded --version` works in a **fresh** shell (remind the user to restart their shell / that
   `~/.local/bin` must be on PATH).
-- Statusline renders `📂 cwd · 🤖 model · 🧠 tokens · #session`.
+- The statusline renders its five lines (context and rate-limit meters, the now-playing line with the model, session info) in a new session.
 - Summarize what's done and what (if anything) still needs a login.
 
 ## Safety

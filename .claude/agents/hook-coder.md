@@ -35,9 +35,10 @@ Read `.claude/rules/workflow.md` before touching hooks or provisioning scripts.
 - **Minimal changes only.** No comments, docblocks, or refactors on code you didn't need to change.
 - **Use what exists.** Don't create new abstractions unless the task requires it.
 - **Don't create files unnecessarily.** Prefer editing existing files.
-- **Verify your work** before reporting done: `node --check <file>` for syntax; exercise the
+- **Verify your work** before reporting done: `node --check <file>` for syntax; run the hook's
+  fixture file `node setup/claude-home/hooks/<hook>.test.js` (add cases there for new branches); exercise the
   contract with `echo '<json>' | node setup/claude-home/hooks/<hook>.js` and inspect the emitted
   JSON (test every relevant model class / event source, not just one); `bash setup/setup.sh --check`
   or `pwsh setup\setup.ps1 -Check` for provisioning dry-runs; `diff ~/.claude/<file>
   setup/claude-home/<file>` to confirm the deployed copy is in sync. There is no test runner or
-  linter in this repo.
+  linter beyond those fixture files.

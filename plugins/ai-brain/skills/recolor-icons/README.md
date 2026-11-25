@@ -1,6 +1,6 @@
 # recolor-icons
 
-Knock out backgrounds and recolor PNG icons. **Solid is the default; gradient is opt-in.**
+Knock out backgrounds and recolor PNG icons. **Icons stay dark by default; recolor only when asked — solid for a named color, gradient only on request.**
 
 | Script | Output | Purpose |
 |---|---|---|

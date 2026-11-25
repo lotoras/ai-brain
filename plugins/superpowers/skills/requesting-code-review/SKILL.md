@@ -31,7 +31,7 @@ HEAD_SHA=$(git rev-parse HEAD)
 
 **2. Dispatch code reviewer subagent:**
 
-Use Task tool with `general-purpose` type and `model: "opus"`, fill template at `code-reviewer.md`
+Use Task tool with `general-purpose` type and no `model` (the reviewer runs on the session model), fill template at `code-reviewer.md`
 
 **Placeholders:**
 - `{DESCRIPTION}` - Brief summary of what you built

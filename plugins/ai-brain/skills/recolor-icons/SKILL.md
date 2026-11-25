@@ -5,8 +5,8 @@ description: Knock out white/near-white icon backgrounds and recolor PNG icons. 
 
 # Recolor icons (transparent-bg + solid + gradient)
 
-Three small Pillow/NumPy scripts in this skill folder. Requires `python` with
-Pillow + NumPy (confirmed on this machine: Pillow 10.4, NumPy 1.26).
+Four small Pillow/NumPy scripts in this skill folder. Requires `python` with
+Pillow + NumPy.
 
 Scripts (run with the plugin path; `${CLAUDE_PLUGIN_ROOT}` resolves to the
 installed plugin, on this machine `C:\laragon\www\ai-brain\plugins\ai-brain`):

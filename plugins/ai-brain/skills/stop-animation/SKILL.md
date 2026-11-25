@@ -6,7 +6,7 @@ description: Use when the user wants a scroll-driven / looping / hover-triggered
 # stop-animation — AI-generated object-transformation canvas animation
 
 Turn a described (or partially supplied) object transformation into an embeddable HTML canvas
-animation driven by scroll, autoplay loop, or hover/click. Replicates the proven tschumi pipeline:
+animation driven by scroll, autoplay loop, or hover/click. Pipeline:
 **3 state stills → Veo transition video → frame extraction → backdrop treatment → HTML snippet**.
 
 All image and video generation is **delegated to the existing `media-gen` skill** (stills via
@@ -53,8 +53,7 @@ Record the answers and use them in every downstream step.
 
 ## Phase 1 — Author prompts
 
-Distilled from the tschumi cover-animation-prompts architecture. Produce **four prompts** and
-show them to the user before generating anything.
+Produce **four prompts** and show them to the user before generating anything.
 
 ### Three state prompts (start / mid-transition / end)
 
@@ -134,7 +133,7 @@ state 1 plain, then states 2 and 3 with `--ref` state 1 (and any approved states
 3. Generate state 3 with `--ref` the approved states (open/end). **This is the most important still** — it becomes the Veo
    end-image and the reduced-motion fallback.
 
-Downloads follow the `media-gen` skill (§Download robust method). Copy into the run folder:
+Write each still straight into the run folder with `--out` (on the ChatGPT-in-Chrome fallback, download per `media-gen` §Download (robust method) and copy it there):
 `./stop-animation/<slug>/states/`.
 
 **Per-keyframe reroute:** if the user rejects a still, regenerate **that keyframe only** via
@@ -185,7 +184,7 @@ aspect):
    Tell the user to drag state 1 (start) and state 3 (end) onto the Gemini composer. State 2
    is optional as a mid-keyframe reference.
 2. Paste the video prompt.
-3. Wait and download following `media-gen`'s §Video branch (Veo wait/poll and download mechanics).
+3. Wait (generation takes minutes; poll with screenshots), then download with Gemini's on-page download button — `fetch(blob)` is blocked on Gemini (see Gotchas).
 
 **CHECKPOINT 2 — show the raw video and get user approval before any processing.**
 A top-crop (subject exits the top edge during the motion) is unfixable. Regenerate if the
@@ -253,7 +252,7 @@ the final static frame at 100vh height — no JavaScript animation fires.
 
 ---
 
-## Gotchas (from the tschumi handoff)
+## Gotchas
 
 - **Crop is unfixable in post.** Missing pixels aren't in the file. Prevent with moderate zoom.
 - **Veo always redraws text.** It can never be pixel-exact. Aim for "faithful & legible."
@@ -273,7 +272,7 @@ the final static frame at 100vh height — no JavaScript animation fires.
   `flatten.py`'s matte detect the subject by darkness, so on a near-black backdrop they flag the backdrop itself
   (a false "top crop", a too-early END_FRAME). Judge crop and motion from a frame contact sheet or per-frame diff
   instead. Skip `flatten.py`, convert the raw frames to WebP directly, and set the page background to the
-  corner-median hex of the frames. (Frameshift piano hero, 2026-10-19.)
+  corner-median hex of the frames.
 
 ## Run-folder layout
 

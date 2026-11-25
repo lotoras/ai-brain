@@ -6,7 +6,6 @@ Use this template when dispatching a spec compliance reviewer subagent.
 
 ```
 Task tool (general-purpose):
-  model: "opus"
   description: "Review spec compliance for Task N"
   prompt: |
     You are a senior reviewer checking whether an implementation matches its specification.
@@ -19,21 +18,9 @@ Task tool (general-purpose):
 
     [From implementer's report]
 
-    ## Do Not Trust the Report
+    ## Verify Independently
 
-    The implementer finished suspiciously quickly. Their report may be incomplete,
-    inaccurate, or optimistic. Verify everything independently.
-
-    **Do not:**
-    - Take their word for what they implemented
-    - Trust their claims about completeness
-    - Accept their interpretation of requirements
-
-    **DO:**
-    - Read the actual code they wrote
-    - Compare actual implementation to requirements line by line
-    - Check for missing pieces they claimed to implement
-    - Look for extra features they didn't mention
+    The implementer's report can be incomplete or optimistic. Read the code they wrote and compare it to the requirements line by line. Check for missing pieces and for extra features the report does not mention. Base your verdict on the code, not on the report.
 
     ## Your Job
 
