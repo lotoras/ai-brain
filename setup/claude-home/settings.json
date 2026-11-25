@@ -4,9 +4,26 @@
     "deny": [
       "Edit(~/.claude/hooks/ssh-guard.js)"
     ],
+    "ask": [
+      "Bash(*artisan site:provision*)",
+      "Bash(*artisan site:deploy*)",
+      "Bash(*artisan site:push-db*)",
+      "Bash(*artisan site:push-storage*)",
+      "Bash(*artisan site:nginx-harden*)",
+      "Bash(*artisan run:deploy*)",
+      "Bash(*artisan update:deploy*)",
+      "PowerShell(*artisan site:provision*)",
+      "PowerShell(*artisan site:deploy*)",
+      "PowerShell(*artisan site:push-db*)",
+      "PowerShell(*artisan site:push-storage*)",
+      "PowerShell(*artisan site:nginx-harden*)",
+      "PowerShell(*artisan run:deploy*)",
+      "PowerShell(*artisan update:deploy*)"
+    ],
     "defaultMode": "bypassPermissions"
   },
   "model": "opus",
+  "advisorModel": "fable",
   "statusLine": {
     "type": "command",
     "command": "node ~/.claude/statusline-command.js",

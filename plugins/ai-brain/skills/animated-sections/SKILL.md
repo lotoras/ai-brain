@@ -33,7 +33,7 @@ static only: offer nothing ambient.
 
 Rule of thumb: if it depicts a real thing changing, use video. If it's typographic, geometric, abstract or UI, use code.
 
-**Video routes: invoke the named skill and STOP.** `stop-animation` and `media-gen` own their own
+**Video routes: invoke the named skill and stop.** `stop-animation` and `media-gen` own their own
 approval and cost gates; never generate paid video from here.
 
 ## Step 2 — Suggest exactly 3 candidates

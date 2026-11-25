@@ -13,9 +13,9 @@ Tests must verify real behavior, not mock behavior. Mocks are a means to isolate
 ## The Iron Laws
 
 ```
-1. NEVER test mock behavior
-2. NEVER add test-only methods to production classes
-3. NEVER mock without understanding dependencies
+1. Never test mock behavior
+2. Never add test-only methods to production classes
+3. Never mock without understanding dependencies
 ```
 
 ## Anti-Pattern 1: Testing Mock Behavior
@@ -51,11 +51,11 @@ test('renders sidebar', () => {
 ### Gate Function
 
 ```
-BEFORE asserting on any mock element:
+Before asserting on any mock element:
   Ask: "Am I testing real component behavior or just mock existence?"
 
   IF testing mock existence:
-    STOP - Delete the assertion or unmock the component
+    Stop - Delete the assertion or unmock the component
 
   Test real behavior instead
 ```
@@ -102,17 +102,17 @@ afterEach(() => cleanupSession(session));
 ### Gate Function
 
 ```
-BEFORE adding any method to production class:
+Before adding any method to production class:
   Ask: "Is this only used by tests?"
 
   IF yes:
-    STOP - Don't add it
+    Stop - Don't add it
     Put it in test utilities instead
 
   Ask: "Does this class own this resource's lifecycle?"
 
   IF no:
-    STOP - Wrong class for this method
+    Stop - Wrong class for this method
 ```
 
 ## Anti-Pattern 3: Mocking Without Understanding
@@ -151,8 +151,8 @@ test('detects duplicate server', () => {
 ### Gate Function
 
 ```
-BEFORE mocking any method:
-  STOP - Don't mock yet
+Before mocking any method:
+  Stop - Don't mock yet
 
   1. Ask: "What side effects does the real method have?"
   2. Ask: "Does this test depend on any of those side effects?"
@@ -161,10 +161,10 @@ BEFORE mocking any method:
   IF depends on side effects:
     Mock at lower level (the actual slow/external operation)
     OR use test doubles that preserve necessary behavior
-    NOT the high-level method the test depends on
+    not the high-level method the test depends on
 
   IF unsure what test depends on:
-    Run test with real implementation FIRST
+    Run test with real implementation first
     Observe what actually needs to happen
     THEN add minimal mocking at the right level
 
@@ -210,12 +210,12 @@ const mockResponse = {
 ### Gate Function
 
 ```
-BEFORE creating mock responses:
+Before creating mock responses:
   Check: "What fields does the real API response contain?"
 
   Actions:
     1. Examine actual API response from docs/examples
-    2. Include ALL fields system might consume downstream
+    2. Include all fields system might consume downstream
     3. Verify mock matches real response schema completely
 
   Critical:
@@ -245,7 +245,7 @@ TDD cycle:
 1. Write failing test
 2. Implement to pass
 3. Refactor
-4. THEN claim complete
+4. Then claim complete
 ```
 
 ## When Mocks Become Too Complex

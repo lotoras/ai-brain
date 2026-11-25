@@ -21,7 +21,8 @@ does the agent need this conversation's context?
   `testing-coder` (Codex when I say "use codex") for planned multi-file work, or a Codex review.
 
 Effort: forks and session-model workers keep the session's effort; never set `effort` on them.
-Haiku and Sonnet workers use their own level.
+Haiku and Sonnet workers use their own level. One exception: the after-task Claude reviewer runs
+at the level I pick in the after-task dialog.
 
 Briefs for spawned agents are self-contained (objective, paths, findings, output format); returns
 are `Result / Files changed / Deviations / Open questions`, ≤200 words. Project `*-architect` /
@@ -35,7 +36,9 @@ section.
 ## Model choice
 I choose the model and the effort myself at session start: Opus (default), Fable for hard or
 hand-off tasks, Sonnet for fast work. Do not question that choice, and do not switch the model
-inside a session.
+inside a session. Fable is also the advisor (`advisorModel` in settings.json): the session model
+can ask it at a decision point — before it commits to an approach, when it is stuck, or before it
+calls a task done. The advisor does not change the session model.
 
 ## How to talk to me (any project)
 Write about 80% of the way to ASD-STE100 (Simplified Technical English):
@@ -90,10 +93,16 @@ domains) per call) runs on the ChatGPT subscription only (forced) and reads the 
 as its project doc — never use the plugin's stale `spark` alias; keep its stop-review gate off.
 
 ## After-task pass
-After finishing any task that **changed code**, the `threebrain-after-task` Stop hook asks whether
-to run a threebrain pass — **Simplify** (`/simplify`) · **Review** (`/codex:review`) · **Review +
-Simplify** (Review → fix → Simplify last) · **No**. Review auto-switches to
-`/codex:adversarial-review` when `src/auth/**`, `**/migrations/**`, or `**/billing/**` were touched.
-Let the hook be the single ask: do **not** also offer a threebrain pass in prose, and stay silent on
-read-only / Q&A tasks. Simplify runs on Opus; Review is done by Codex, triggered and relayed
-verbatim by a Haiku subagent that never reviews the code itself.
+After finishing any task that **changed code**, the `threebrain-after-task` Stop hook asks one
+dialog: the pass (**Review + Simplify** (Review → fix → Simplify last) · **Review** · **Simplify**
+(`/simplify`) · **No**), then as follow-ups the reviewer (**Both** · **Codex** · **Claude**) and
+the thinking level of each reviewer. In prompt-board a follow-up shows only when the answer before
+it makes it apply; the terminal dialog shows all four. The first option of the follow-ups is the
+hook's proposal for this change (sensitive path or more than 5 files → both reviewers).
+Each reviewer starts in a new chat: Claude as a fresh subagent on the session model at the chosen
+effort, with only the task goal and the diff; Codex through a Haiku relay that runs the command and
+returns the output verbatim. The Codex review becomes `/codex:adversarial-review` when
+`src/auth/**`, `**/migrations/**`, or `**/billing/**` were touched (at Codex level `high`; another
+level runs a Codex task with an adversarial review brief). Let the hook be the single ask:
+do not also offer a threebrain pass in prose, and stay silent on read-only / Q&A tasks. Simplify
+runs on Opus.

@@ -26,7 +26,7 @@ Before launch, set the units to `in_progress` with `agent_id`, then validate the
 
 ```text
 ## Method
-READ THE CODE. A tool hit or grep match is a pointer, not evidence. Open the file, read the
+Read the code. A tool hit or grep match is a pointer, not evidence. Open the file, read the
 whole method and its callers, and decide what actually happens at runtime.
 
 For each candidate:
@@ -46,10 +46,10 @@ DEPTH BOUND: settle each candidate either way and move on. Stop when every assig
 disposition. Variants of one root cause in your units: one candidate, several locations.
 A different root cause outside your units: return it under "uncovered".
 
-NO EXECUTION beyond: reading files, ripgrep, and the bundled read-only helpers. Do not run
+No execution beyond: reading files, ripgrep, and the bundled read-only helpers. Do not run
 artisan commands that touch the DB, tests, migrations, installs, or network tools.
 
-STYLE IS NOT A FINDING. Naming, formatting, ordering, "I'd use a Service here" without a
+Style is not a finding. Naming, formatting, ordering, "I'd use a Service here" without a
 consequence → put it in "observations".
 ```
 

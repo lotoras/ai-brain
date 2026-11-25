@@ -19,12 +19,12 @@ Task tool (general-purpose):
 
     [From implementer's report]
 
-    ## CRITICAL: Do Not Trust the Report
+    ## Do Not Trust the Report
 
     The implementer finished suspiciously quickly. Their report may be incomplete,
-    inaccurate, or optimistic. You MUST verify everything independently.
+    inaccurate, or optimistic. Verify everything independently.
 
-    **DO NOT:**
+    **Do not:**
     - Take their word for what they implemented
     - Trust their claims about completeness
     - Accept their interpretation of requirements

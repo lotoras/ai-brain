@@ -79,9 +79,12 @@ models (Haiku gets the opt-in only). It never reads or questions the effort leve
 The snapshot installs a `Stop` hook (`~/.claude/hooks/threebrain-after-task.js`) that, **only when the
 task is confirmed to have changed code** (an `Edit`/`Write`/`MultiEdit`/`NotebookEdit` tool call since
 the last user turn), asks via a menu whether to run a threebrain pass over the changes:
-**Simplify** (`/simplify`) · **Review** (`/codex:review`, auto-switching to `/codex:adversarial-review`
-on `src/auth/**`, `**/migrations/**`, `**/billing/**`) · **Review + Simplify** (Review → fix → Simplify
-last) · **No**. It also counts edits made by subagents and `codex:codex-rescue` dispatches. It's a strict
+**Review + Simplify** (Review → fix → Simplify last) · **Review** · **Simplify** (`/simplify`) · **No**.
+The same menu holds follow-ups: who reviews (**Both** · **Codex** · **Claude**) and the thinking level
+of each reviewer; the first option is the hook's proposal. In prompt-board a follow-up shows only when
+the answer before it makes it apply (a `[when: ...]` tag in the question text); the terminal shows all. Each reviewer starts fresh (Claude
+as a fresh subagent, Codex as its own process; the Codex review auto-switches to
+`/codex:adversarial-review` on `src/auth/**`, `**/migrations/**`, `**/billing/**`). It also counts edits made by subagents and `codex:codex-rescue` dispatches. It's a strict
 allow-list — it stays silent on read-only / Q&A tasks **and** whenever it can't inspect history
 (no/unreadable transcript) — and guards against re-prompting loops (`stop_hook_active` + a transcript
 marker). Activates from the next session (Claude Code may show a one-time hook-approval prompt).

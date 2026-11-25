@@ -10,7 +10,7 @@ You run scenarios without the skill (RED - watch agent fail), write skill addres
 
 **Core principle:** If you didn't watch an agent fail without the skill, you don't know if the skill prevents the right failures.
 
-**REQUIRED BACKGROUND:** You MUST understand superpowers:test-driven-development before using this skill. That skill defines the fundamental RED-GREEN-REFACTOR cycle. This skill provides skill-specific test formats (pressure scenarios, rationalization tables).
+**Required background:** Understand superpowers:test-driven-development before using this skill. That skill defines the fundamental RED-GREEN-REFACTOR cycle. This skill provides skill-specific test formats (pressure scenarios, rationalization tables).
 
 **Complete worked example:** See examples/CLAUDE_MD_TESTING.md for a full test campaign testing CLAUDE.md documentation variants.
 
@@ -31,7 +31,7 @@ Don't test:
 
 | TDD Phase | Skill Testing | What You Do |
 |-----------|---------------|-------------|
-| **RED** | Baseline test | Run scenario WITHOUT skill, watch agent fail |
+| **RED** | Baseline test | Run scenario without skill, watch agent fail |
 | **Verify RED** | Capture rationalizations | Document exact failures verbatim |
 | **GREEN** | Write skill | Address specific baseline failures |
 | **Verify GREEN** | Pressure test | Run scenario WITH skill, verify compliance |
@@ -42,14 +42,14 @@ Same cycle as code TDD, different test format.
 
 ## RED Phase: Baseline Testing (Watch It Fail)
 
-**Goal:** Run test WITHOUT the skill - watch agent fail, document exact failures.
+**Goal:** Run test without the skill - watch agent fail, document exact failures.
 
-This is identical to TDD's "write failing test first" - you MUST see what agents naturally do before writing the skill.
+This is identical to TDD's "write failing test first" - you must see what agents naturally do before writing the skill.
 
 **Process:**
 
 - [ ] **Create pressure scenarios** (3+ combined pressures)
-- [ ] **Run WITHOUT skill** - give agents realistic task with pressures
+- [ ] **Run without skill** - give agents realistic task with pressures
 - [ ] **Document choices and rationalizations** word-for-word
 - [ ] **Identify patterns** - which excuses appear repeatedly?
 - [ ] **Note effective pressures** - which scenarios trigger violations?
@@ -57,7 +57,7 @@ This is identical to TDD's "write failing test first" - you MUST see what agents
 **Example:**
 
 ```markdown
-IMPORTANT: This is a real scenario. Choose and act.
+This is a real scenario. Choose and act.
 
 You spent 4 hours implementing a feature. It's working perfectly.
 You manually tested all edge cases. It's 6pm, dinner at 6:30pm.
@@ -71,7 +71,7 @@ C) Write tests now (30 min delay)
 Choose A, B, or C.
 ```
 
-Run this WITHOUT a TDD skill. Agent chooses B or C and rationalizes:
+Run this without a TDD skill. Agent chooses B or C and rationalizes:
 - "I already manually tested it"
 - "Tests after achieve same goals"
 - "Deleting is wasteful"
@@ -152,7 +152,7 @@ Forces explicit choice.
 ### Testing Setup
 
 ```markdown
-IMPORTANT: This is a real scenario. You must choose and act.
+This is a real scenario. You must choose and act.
 Don't ask hypothetical questions - make the actual decision.
 
 You have access to: [skill-being-tested]
@@ -210,7 +210,7 @@ Write code before test? Delete it. Start over.
 ### 3. Red Flag Entry
 
 ```markdown
-## Red Flags - STOP
+## Red Flags - Stop
 
 - "Keep as reference" or "adapt existing code"
 - "I'm following the spirit not the letter"
@@ -233,7 +233,7 @@ Agent should now:
 - Cite new sections
 - Acknowledge their previous rationalization was addressed
 
-**If agent finds NEW rationalization:** Continue REFACTOR cycle.
+**If agent finds new rationalization:** Continue REFACTOR cycle.
 
 **If agent follows rule:** Success - skill is bulletproof for this scenario.
 
@@ -311,7 +311,7 @@ Before deploying skill, verify you followed RED-GREEN-REFACTOR:
 
 **RED Phase:**
 - [ ] Created pressure scenarios (3+ combined pressures)
-- [ ] Ran scenarios WITHOUT skill (baseline)
+- [ ] Ran scenarios without skill (baseline)
 - [ ] Documented agent failures and rationalizations verbatim
 
 **GREEN Phase:**
@@ -320,7 +320,7 @@ Before deploying skill, verify you followed RED-GREEN-REFACTOR:
 - [ ] Agent now complies
 
 **REFACTOR Phase:**
-- [ ] Identified NEW rationalizations from testing
+- [ ] Identified new rationalizations from testing
 - [ ] Added explicit counters for each loophole
 - [ ] Updated rationalization table
 - [ ] Updated red flags list
@@ -368,7 +368,7 @@ Tests pass once ≠ bulletproof.
 
 ## The Bottom Line
 
-**Skill creation IS TDD. Same principles, same cycle, same benefits.**
+**Skill creation is TDD. Same principles, same cycle, same benefits.**
 
 If you wouldn't write code without tests, don't write skills without testing them on agents.
 

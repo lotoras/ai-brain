@@ -17,12 +17,12 @@ If the user already stated a role ("as a Laravel dev", "you are a senior React e
 
 **Seniority floor (always):** the role is always senior-level or above — `a senior …`, `an expert …`, or staff/principal. Never junior, mid-level, intern, entry-level, or a bare role with no seniority. If the user states a lower level ("as a junior Laravel dev"), keep their stack/domain and raise it to senior. The same floor applies to the Haiku agent's line and to the fallback inference below.
 
-Otherwise dispatch ONE sub-agent to infer it:
+Otherwise dispatch one sub-agent to infer it:
 
 - Tool: `Agent`
 - `subagent_type`: `Explore` (or `general-purpose`)
 - `model`: `haiku`
-- Prompt: "Look at CLAUDE.md, README.md, and any top-level `.md` files in `docs/` to figure out the tech stack, domain, and likely role of someone working on the task below. Return ONE line: a role phrased as 'a senior [stack/domain] [role]' (or 'an expert …') — never junior or mid-level — nothing else. Task: <user's raw task>."
+- Prompt: "Look at CLAUDE.md, README.md, and any top-level `.md` files in `docs/` to figure out the tech stack, domain, and likely role of someone working on the task below. Return one line: a role phrased as 'a senior [stack/domain] [role]' (or 'an expert …') — never junior or mid-level — nothing else. Task: <user's raw task>."
 
 Use the returned line as the role. If the agent returns nothing useful, infer the role from the task description itself (keywords, frameworks, verbs) — still senior or expert — and proceed.
 
@@ -41,11 +41,11 @@ the prompt text — do not add commentary outside the single output block.
 
 ## Step 1.7 — Codex pipeline (opt-in)
 
-Trigger ONLY on explicit directives: "use codex", "with codex", "via codex", "run it through
-codex". Bare mentions of "codex" as subject matter (tasks ABOUT Codex — "tell me about codex",
-"fix the codex hook", "codex config") are NOT triggers — when in doubt, do NOT trigger.
+Trigger only on explicit directives: "use codex", "with codex", "via codex", "run it through
+codex". Bare mentions of "codex" as subject matter (tasks about Codex — "tell me about codex",
+"fix the codex hook", "codex config") are not triggers — when in doubt, do not trigger.
 
-If the user's raw prompt contains one of those explicit directives, the enhanced **Task** must END
+If the user's raw prompt contains one of those explicit directives, the enhanced **Task** must end
 with exactly this instruction (consume the trigger words; do not repeat them as task content):
 
 > Run this as a Codex pipeline: Codex writes the red tests via the `codex:codex-rescue` agent
@@ -64,7 +64,7 @@ many files or repos). Otherwise omit it: sequential work runs in one main loop. 
 it. If the raw task explicitly says "ultracode", always include it.
 
 Placement: if Step 1.7's Codex instruction is triggered, put that ultracode sentence immediately
-BEFORE the Codex block, so the Codex block still ends the Task exactly as Step 1.7 requires.
+before the Codex block, so the Codex block still ends the Task exactly as Step 1.7 requires.
 If the raw task already contains "ultracode", do not duplicate it — exactly one occurrence.
 
 ## Step 2 — Build the prompt
@@ -80,12 +80,12 @@ Emit exactly this structure, filled in from the user's task:
     ## Reference
     [If the user attached any files (images, logs, configs, etc.), list them here using their exact file paths from the conversation. For images use `![description](path)`, for other files use `[filename](path)`.]
 
-**Attached files:** If the user attached any files — images, screenshots, logs, configs, data files, or anything else — you MUST include them in the output prompt under a `## Reference` section using their exact file paths. Never omit attached files of any kind — they are often the primary spec, context, or evidence for the task.
+**Attached files:** If the user attached any files — images, screenshots, logs, configs, data files, or anything else — include them in the output prompt under a `## Reference` section using their exact file paths. Never omit attached files of any kind — they are often the primary spec, context, or evidence for the task.
 
 Keep it tight. The session model handles planning, scope, delegation, and stop conditions on its own — your job is role + clarity, not scaffolding.
 
 ## Output
 
-Output ONLY the enhanced prompt inside a single fenced code block.
+Output only the enhanced prompt inside a single fenced code block.
 No preamble, no trailing commentary, no explanation.
 Do not narrate intermediate steps — emit nothing until the final code block.

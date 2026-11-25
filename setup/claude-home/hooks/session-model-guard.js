@@ -87,7 +87,8 @@ const SINGLE_LOOP =
   ` ranges, not conclusions; read what you must understand yourself, once. No, and the parts are` +
   ` independent → a Workflow of fresh workers, only for files you have not already read. It must` +
   ` not see how the work was done → black-box check (testing-coder red tests, Codex review). The` +
-  ` user chooses the session model and effort; forks and session-model workers keep that effort.` +
+  ` user chooses the session model and effort; forks and session-model workers keep that effort (one exception: the after-task Claude` +
+  ` reviewer runs at the level the user picks in the after-task dialog).` +
   ` Project architect/coder agents are on-demand. Briefs for spawned agents are self-contained;` +
   ` returns are Result / Files changed / Deviations / Open questions.`;
 

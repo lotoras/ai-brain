@@ -1,6 +1,6 @@
 ---
 name: ssh-pageant
-description: Use when a project needs SSH/SCP/SFTP, a remote shell command, a file copy to or from a server, or a server log read — connect through Pageant (PuTTY plink/pscp/psftp) with the user's .ppk key. NOT for cms-local / secureit-cms-site-manager / cms-mcp or SecureIT CMS (Forge) sites — those are guarded by ssh-guard and go through /sitemanager.
+description: Use when a project needs SSH/SCP/SFTP, a remote shell command, a file copy to or from a server, or a server log read — connect through Pageant (PuTTY plink/pscp/psftp) with the user's .ppk key. Not for cms-local / secureit-cms-site-manager / cms-mcp or SecureIT CMS (Forge) sites — those are guarded by ssh-guard and go through /sitemanager.
 ---
 
 # SSH via Pageant (non-CMS projects)
@@ -11,13 +11,13 @@ Scope: the `ssh-guard` hook denies ssh-family calls inside the CMS folders by de
 
 ## Facts (verified on this machine)
 - `C:/Program Files/PuTTY/` holds plink.exe, pscp.exe, psftp.exe, pageant.exe, puttygen.exe.
-- Git's OpenSSH `C:/Program Files/Git/usr/bin/ssh.exe` uses `~/.ssh/id_ed25519` (OpenSSH key), NOT Pageant.
+- Git's OpenSSH `C:/Program Files/Git/usr/bin/ssh.exe` uses `~/.ssh/id_ed25519` (OpenSSH key), not Pageant.
 - PuTTY key: `G:/My Drive/PuttyKeys/private.ppk` (Drive mirror: `C:/Users/lukar/Google Drive/PuttyKeys/private.ppk`). Use whichever exists.
 
-## Pageant not running or key not loaded → STOP and ask
+## Pageant not running or key not loaded → stop and ask
 If Pageant is not running, or the probe in step 1 fails because the key isn't loaded, **stop and
 ask the user to load it** (step 2 opens the Pageant passphrase dialog for them). Wait for them.
-Do NOT try another route: no OpenSSH / `~/.ssh` keys, no other key files, no password auth, no
+Do not try another route: no OpenSSH / `~/.ssh` keys, no other key files, no password auth, no
 WSL/Git ssh, no killing or restarting Pageant over and over, no "let me try a different way".
 If the user hasn't loaded the key when the poll ends, stop again and ask. Don't keep going.
 

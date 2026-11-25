@@ -1,6 +1,6 @@
 ---
 name: stop-animation
-description: Use when the user wants a scroll-driven / looping / hover-triggered stop animation of an object transforming, embeddable in an HTML page. Generates 3 AI keyframe stills (Codex `codex_image.py`, ChatGPT-in-Chrome fallback) → a video via the OpenRouter API (browser Veo fallback) → extracts frames → recolors or knocks out the backdrop → emits a canvas-driven HTML snippet. Do NOT use for existing videos or simple image carousels.
+description: Use when the user wants a scroll-driven / looping / hover-triggered stop animation of an object transforming, embeddable in an HTML page. Generates 3 AI keyframe stills (Codex `codex_image.py`, ChatGPT-in-Chrome fallback) → a video via the OpenRouter API (browser Veo fallback) → extracts frames → recolors or knocks out the backdrop → emits a canvas-driven HTML snippet. Do not use for existing videos or simple image carousels.
 ---
 
 # stop-animation — AI-generated object-transformation canvas animation
@@ -16,7 +16,7 @@ by default, browser Veo at gemini.google.com as fallback). This skill orchestrat
 ## When to use / not use
 - **Use** for: "animate my product opening", "book flip animation", "object transformation loop",
   "scroll-driven reveal of X changing into Y", "stop-motion style embed for my site".
-- **Do NOT use** for: analyzing existing videos, simple cross-fade carousels (no video pipeline
+- **Do not use** for: analyzing existing videos, simple cross-fade carousels (no video pipeline
   needed), or raw image generation without the animation pipeline.
 
 ## Dependencies
@@ -86,7 +86,7 @@ no cartoon style, no painterly style, no glare.
   cover ~45° open, product half-unwrapped, object mid-fold. Add subtle motion blur only on the
   moving parts; the body stays sharp.
 - **State 3 (open / end):** describe the subject in its final, settled state — fully open,
-  unpackaged, unfolded, or transformed. This image will be used as the Veo END reference.
+  unpackaged, unfolded, or transformed. This image will be used as the Veo end reference.
 
 If the user supplied start or end images, **describe them** into the state prompts instead of
 inventing; still use "plain off-white seamless background" — the final background is applied
@@ -98,8 +98,8 @@ later by `flatten.py`.
 A continuous, photorealistic ~4-second cinematic shot on a plain off-white seamless paper
 background. LOCKED-OFF tripod camera — no movement, no zoom, no pan.
 
-Frame the subject so the WHOLE subject is always fully inside the frame — including any
-parts that lift or rise — but keep it LARGE and prominent (modest even margin) so surface
+Frame the subject so the whole subject is always fully inside the frame — including any
+parts that lift or rise — but keep it large and prominent (modest even margin) so surface
 detail stays sharp.
 
 START STATE (state 1 image, supplied as start image): [brief description]
@@ -163,7 +163,7 @@ only the video is billed, per the dry run (veo-3.1 4s 1080p without audio ≈ $0
 1. Write the video prompt to `./stop-animation/<slug>/_raw/video-prompt.txt`.
 2. Run `openrouter.py models --kind video` once to confirm the model supports `last_frame` and
    to see pricing.
-3. Dry run: run the command below WITHOUT `--yes` (prints the COST ESTIMATE, exit 3), show the user
+3. Dry run: run the command below without `--yes` (prints the COST ESTIMATE, exit 3), show the user
    the estimate, today's spend and credits left, and get their explicit go-ahead.
 4. Submit with `--yes` — the script polls and downloads:
 ```powershell
@@ -187,7 +187,7 @@ aspect):
 2. Paste the video prompt.
 3. Wait and download following `media-gen`'s §Video branch (Veo wait/poll and download mechanics).
 
-**CHECKPOINT 2 — show the raw video and get user approval BEFORE any processing.**
+**CHECKPOINT 2 — show the raw video and get user approval before any processing.**
 A top-crop (subject exits the top edge during the motion) is unfixable. Regenerate if the
 motion is unconvincing or the crop is bad.
 

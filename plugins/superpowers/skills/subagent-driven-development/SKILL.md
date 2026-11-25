@@ -207,7 +207,7 @@ Done!
 - Subagents follow TDD naturally
 - Fresh context per task (no confusion)
 - Parallel-safe (subagents don't interfere)
-- Subagent can ask questions (before AND during work)
+- Subagent can ask questions (before and during work)
 
 **vs. Executing Plans:**
 - Same session (no handoff)

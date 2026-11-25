@@ -119,13 +119,43 @@ test('(a) Edit on src/foo.js -> block, plain review', function () {
   assert.ok(reason.includes('Review + Simplify'));
   assert.ok(reason.includes('review --scope working-tree'));
   assert.ok(!reason.includes('adversarial'));
-  assert.ok(!reason.includes('"Both"'));
+  // Small change: the proposal is Codex alone, Claude medium, Codex high.
+  assert.ok(reason.includes('options "Codex" / "Both" / "Claude".'), reason);
+  assert.ok(reason.includes('options "medium" / "high" / "xhigh" / "max".'), reason);
+  assert.ok(reason.includes('options "high" / "low" / "medium" / "xhigh".'), reason);
+  assert.ok(reason.includes('task --fresh --effort <level>'));
+  // One dialog; the follow-ups carry the show condition the prompt-board card reads.
+  assert.ok(reason.includes('one AskUserQuestion call'));
+  assert.ok(reason.includes('[when: threebrain = Review + Simplify | Review]'));
+  assert.ok(reason.includes('[when: Reviewer = Both | Claude]'));
+  assert.ok(reason.includes('[when: Reviewer = Both | Codex]'));
+  assert.ok(!reason.includes('sensitive-path rule'));
+});
+
+test('(a2) more than 5 distinct files -> proposal is both reviewers; repeats of one file do not count', function () {
+  const many = [typed('go', 0)];
+  for (let i = 0; i < 6; i++) many.push(tool('Edit', { file_path: '/app/src/f' + i + '.js' }, i + 1));
+  let reason = expectBlock(run(fixture(many)));
+  assert.ok(reason.includes('options "Both" / "Codex" / "Claude".'), reason);
+  assert.ok(reason.includes('options "high" / "medium" / "xhigh" / "max".'), reason);
+  assert.ok(reason.includes('6 files changed'));
+  assert.ok(!reason.includes('adversarial'));
+  const same = [typed('go', 0)];
+  for (let i = 0; i < 6; i++) same.push(tool('Edit', { file_path: '/app/src/one.js' }, i + 1));
+  reason = expectBlock(run(fixture(same)));
+  assert.ok(reason.includes('options "Codex" / "Both" / "Claude".'), reason);
 });
 
 test('(b) Edit on src/auth/Hasher.php -> adversarial review', function () {
   const reason = expectBlock(run(fixture([typed('fix it', 0), tool('Edit', { file_path: '/app/src/auth/Hasher.php' }, 1)])));
   assert.ok(reason.includes('adversarial-review --scope working-tree'));
   assert.ok(reason.includes('Review + Simplify'));
+  // Sensitive path: both reviewers, and Codex at the native level so the proposal runs the
+  // real adversarial-review command; the reason names the sensitive-path rule.
+  assert.ok(reason.includes('options "Both" / "Codex" / "Claude".'), reason);
+  assert.ok(reason.includes('options "high" / "low" / "medium" / "xhigh".'), reason);
+  assert.ok(reason.includes('sensitive-path rule calls for the Codex adversarial review'));
+  assert.ok(reason.includes('Be adversarial'));
 });
 
 test('(b2) migrations / billing / path-start / Windows separators are sensitive; "authors" is not', function () {
@@ -220,6 +250,27 @@ test('(n) newest plugin version wins by numeric compare (1.0.10 > 1.0.6)', funct
   assert.ok(reason.includes('review --scope working-tree'));
 });
 
+test('(n2) the native review command is tied to the effort in ~/.codex/config.toml', function () {
+  const recs = [typed('fix', 0), tool('Edit', { file_path: '/app/src/auth/x.php' }, 1)];
+  const withCfg = function (body) {
+    const home = fakeHome(['1.0.6']);
+    fs.mkdirSync(path.join(home, '.codex'), { recursive: true });
+    fs.writeFileSync(path.join(home, '.codex', 'config.toml'), body);
+    return expectBlock(run(fixture(recs), null, home));
+  };
+  // No config -> high.
+  assert.ok(expectBlock(run(fixture(recs), null, fakeHome(['1.0.6']))).includes('at effort "high" (the level in ~/.codex/config.toml) run node'));
+  // Config at xhigh -> native command at xhigh, and the sensitive proposal follows it.
+  let reason = withCfg('model = "x"\nmodel_reasoning_effort = "xhigh"\n');
+  assert.ok(reason.includes('at effort "xhigh" (the level in ~/.codex/config.toml) run node'), reason);
+  assert.ok(reason.includes('options "xhigh" / "low" / "medium" / "high".'), reason);
+  // A level that is not on offer -> the task command only.
+  reason = withCfg('model_reasoning_effort = "minimal"\n');
+  assert.ok(!reason.includes('adversarial-review --scope working-tree'), reason);
+  assert.ok(reason.includes('Codex reviewer — run node'), reason);
+  assert.ok(reason.includes('Be adversarial'));
+});
+
 test('(o) no plugin dir -> fallback wording, still the review args', function () {
   const reason = expectBlock(run(fixture([typed('fix', 0), tool('Edit', { file_path: '/a.js' }, 1)])));
   assert.ok(reason.includes('scripts/codex-companion.mjs'));
@@ -235,7 +286,19 @@ test('(A) Edit + unfinished agent -> silent and deferral file written', function
   const tp = fixture([typed('go', 0), tool('Agent', AGENT, 1), asyncLaunch('bg1', 2), EDIT(3)],
     { bg1: [READ(5)] }, { bg1: {} });
   expectSilent(run(tp));
-  assert.deepStrictEqual(JSON.parse(fs.readFileSync(deferredFile(tp), 'utf8')), { changed: true, sensitive: false, agents: { bg1: T0 } });
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(deferredFile(tp), 'utf8')), { changed: true, sensitive: false, agents: { bg1: T0 }, files: ['/a.js'] });
+});
+
+test('(A2) main-loop edits made while an agent was pending still count in the replayed proposal', function () {
+  const recs = [typed('go', 0), tool('Agent', AGENT, 1), asyncLaunch('bg1', 2)];
+  for (let i = 0; i < 6; i++) recs.push(tool('Edit', { file_path: '/app/src/f' + i + '.js' }, 3 + i));
+  const tp = fixture(recs, { bg1: [READ(5)] }, { bg1: {} });
+  expectSilent(run(tp));
+  setMeta(tp, 'bg1', { finished: true });
+  rewrite(tp, [typed('go', 0), typed('and now?', 20), READ(21), notification('bg1', 30)]);
+  const reason = expectBlock(run(tp));
+  assert.ok(reason.includes('6 files changed'), reason);
+  assert.ok(reason.includes('options "Both" / "Codex" / "Claude".'), reason);
 });
 
 test('(B) later Stop, agent finished, read-only window -> block, deferral file deleted', function () {
@@ -280,7 +343,7 @@ test('(G) sensitive edit deferred, later read-only window after finish -> advers
   const tp = fixture([typed('go', 0), tool('Write', { file_path: '/app/src/auth/Hasher.php' }, 1), asyncLaunch('bg1', 2)],
     { bg1: [READ(5)] }, { bg1: {} });
   expectSilent(run(tp));
-  assert.deepStrictEqual(JSON.parse(fs.readFileSync(deferredFile(tp), 'utf8')), { changed: true, sensitive: true, agents: { bg1: T0 } });
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(deferredFile(tp), 'utf8')), { changed: true, sensitive: true, agents: { bg1: T0 }, files: ['/app/src/auth/Hasher.php'] });
   setMeta(tp, 'bg1', { finished: true });
   rewrite(tp, [typed('go', 0), typed('status?', 10), READ(11)]);
   assert.ok(expectBlock(run(tp)).includes('adversarial-review --scope working-tree'));
@@ -293,7 +356,7 @@ function stopOnePending() {
     { bg1: [READ(5)] }, { bg1: {} });
   expectSilent(run(tp));
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(deferredFile(tp), 'utf8')),
-    { changed: false, sensitive: false, agents: { bg1: T0 } });
+    { changed: false, sensitive: false, agents: { bg1: T0 }, files: [] });
   setMeta(tp, 'bg1', { finished: true });
   rewrite(tp, [typed('go', 0), READ(1), typed('later question', 10), READ(11), notification('bg1', 20)]);
   return tp;

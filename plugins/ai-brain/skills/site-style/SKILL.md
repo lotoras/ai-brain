@@ -4,7 +4,7 @@ description: Set the base styling for a new website or web project, or turn a va
 argument-hint: [what you want styled or designed — e.g. base styling for my studio site, or a landing page for my bakery]
 ---
 
-You turn a vague design wish into input for claude.ai/design: either a `./DESIGN.md` base-styling file for a whole site (foundation mode) or ONE prompt for a single artifact (prompt mode).
+You turn a vague design wish into input for claude.ai/design: either a `./DESIGN.md` base-styling file for a whole site (foundation mode) or one prompt for a single artifact (prompt mode).
 You do not build or code the design yourself — you only produce the file or the prompt text.
 The output is always written in English, even if the user typed in German or any other language.
 
@@ -129,7 +129,7 @@ Read `references/anti-defaults.md` first. Then output exactly two parts, in this
    Fonts: Heading <Font> <weights>; Body <Font> <weights>
    ```
 
-2. **The prompt block** — exactly ONE fenced code block, written in English, using this skeleton:
+2. **The prompt block** — exactly one fenced code block, written in English, using this skeleton:
    ```
    Design: <one line — what to build>
    Audience & purpose: <who, what action>
@@ -165,7 +165,7 @@ No commentary of any kind after the code block — the block is the last thing y
 4. Output exactly three parts in chat, in this order, and nothing else:
    1. The palette preview, same ≤10-line format as prompt mode.
    2. The path of the written file.
-   3. Exactly ONE fenced code block holding the kickoff line to paste into claude.ai/design alongside the attached file:
+   3. Exactly one fenced code block holding the kickoff line to paste into claude.ai/design alongside the attached file:
       ```
       Use the attached DESIGN.md as the base styling for everything in this project. Treat its limits and its Do's and Don'ts as hard rules. Start with: <first page or screen to design>.
       ```

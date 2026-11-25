@@ -75,7 +75,7 @@ You: [Fix progress indicators]
 ## Integration with Workflows
 
 **Subagent-Driven Development:**
-- Review after EACH task
+- Review after each task
 - Catch issues before they compound
 - Fix before moving to next task
 

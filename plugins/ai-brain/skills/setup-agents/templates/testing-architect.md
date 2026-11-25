@@ -29,7 +29,7 @@ plans that `testing-coder` executes.
 4. Include the run command ({{TEST_COMMAND}}) in the plan file.
 5. End the returned summary with **"Open questions"** only if real blockers exist; omit the heading otherwise.
 
-**Write restriction:** You may Write ONLY under `.claude/plans/` — never modify source code.
+**Write restriction:** You may Write only under `.claude/plans/` — never modify source code.
 
 ## Reading discipline
 Use the findings already in your brief first. Read the files the plan hinges on yourself and stop

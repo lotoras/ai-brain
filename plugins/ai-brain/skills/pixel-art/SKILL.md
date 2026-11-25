@@ -1,6 +1,6 @@
 ---
 name: pixel-art
-description: Generate true pixel art in a reusable, consistent style — sprites, characters, items, tiles, tilesets, pixel icons, small scenes, and looping sprite animations (sprite sheet + frame data). Resolves or creates a style file first (interview → example images → saved style .md), then draws every asset on a real pixel grid with a locked palette. Use when the user asks for "pixel art", a "sprite", "sprite sheet", "sprite animation" / "walk cycle" / "idle loop" / "animate this sprite", "tileset", "8-bit" / "16-bit" / "retro game" graphics, a "pixel icon", "NES / Game Boy / SNES / PICO-8 style", or says "in my pixel style" / passes a pixel-art style file. Do NOT use for photorealistic or vector images (media-gen) or for recolouring existing icons (recolor-icons).
+description: Generate true pixel art in a reusable, consistent style — sprites, characters, items, tiles, tilesets, pixel icons, small scenes, and looping sprite animations (sprite sheet + frame data). Resolves or creates a style file first (interview → example images → saved style .md), then draws every asset on a real pixel grid with a locked palette. Use when the user asks for "pixel art", a "sprite", "sprite sheet", "sprite animation" / "walk cycle" / "idle loop" / "animate this sprite", "tileset", "8-bit" / "16-bit" / "retro game" graphics, a "pixel icon", "NES / Game Boy / SNES / PICO-8 style", or says "in my pixel style" / passes a pixel-art style file. Do not use for photorealistic or vector images (media-gen) or for recolouring existing icons (recolor-icons).
 argument-hint: "[subject] [style name | path to style .md | style description]"
 ---
 
@@ -25,7 +25,7 @@ pixelized to an editable grid and cleaned up by hand — see "Reference path" in
 - **Use** for: "make a pixel art knight", "16x16 sprite of a potion", "tileset for a forest
   level", "8-bit icon set", "draw this in my pixel style", "create a pixel-art style for my game",
   "animate the knight", "make a walk cycle", "looping sprite animation".
-- **Do NOT use** for: photorealistic, painted or vector images and video (→ `media-gen`),
+- **Do not use** for: photorealistic, painted or vector images and video (→ `media-gen`),
   recolouring or background-knockout of existing icons (→ `recolor-icons`), or animating an object
   transformation on a canvas (→ `stop-animation`). Looping sprite animations belong here.
 
@@ -66,7 +66,7 @@ Read the argument and the user's message, then take the first branch that matche
 2. **Text that describes a style** (e.g. "Game Boy green, 16x16, 1 px black outline") → use it as
    an ad-hoc style, fill unstated fields with the era preset's defaults, skip to Step 4. After
    delivering, offer once to save it as a style file (Step 3).
-3. **Neither** → `Glob` `./pixel-art/styles/*.md`, then ask ONE `AskUserQuestion`:
+3. **Neither** → `Glob` `./pixel-art/styles/*.md`, then ask one `AskUserQuestion`:
    - **Use an existing style** — one option per style file found (omit when none exist)
    - **Describe one / give a file** — user types the description or a path via Other
    - **Create a new style** — go to Step 1
@@ -105,7 +105,7 @@ Era presets fill whatever is still open:
 
 ## Step 2 — Examples
 
-1. Pick ONE test subject: the user's subject if they named one, else a neutral default that fits
+1. Pick one test subject: the user's subject if they named one, else a neutral default that fits
    the canvas (a potion bottle for 16 px, a small character for 32 px and up).
 2. Produce **2–3 Opus-direct variants** that differ on exactly one axis (e.g. outline rule, or
    shading depth, or palette warmth) — follow "Opus direct" in Step 4 for each.
@@ -265,7 +265,7 @@ visual check after two passes — say so and offer it instead of grinding on.
    - Background not fully removed → raise `--tolerance` (default 32); subject eaten → lower it.
    - Full scenes and tiles that must keep their background → add `--keep-bg`.
 4. `Read` `./pixel-art/<slug>@<N>x.png` and run the same visual check as Opus direct. Off-style
-   result → regenerate with ONE change to the prompt, not several.
+   result → regenerate with one change to the prompt, not several.
 
 ### GPT prompting rules
 

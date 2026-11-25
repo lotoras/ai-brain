@@ -30,7 +30,7 @@ code files.
 6. Mark any phase that fans out (independent files/layers/concerns) as **workflow-suitable** in the
    plan file; everything else stays in the main loop.
 
-**Write restriction:** You may Write ONLY under `.claude/plans/` — never modify source code.
+**Write restriction:** You may Write only under `.claude/plans/` — never modify source code.
 
 ## Reading discipline
 Use the findings already in your brief first. Read the files the plan hinges on yourself and stop

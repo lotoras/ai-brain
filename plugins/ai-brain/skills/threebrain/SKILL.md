@@ -31,7 +31,7 @@ Your job: detect the trigger, fire the right delegate, return its output. Do not
 
 ## Hard rules
 
-1. **Forced adversarial review on sensitive paths.** Any time you write/edit a file under `src/auth/**`, `**/migrations/**`, or `**/billing/**`, you MUST run the Codex adversarial review (see "Invoking Codex from Claude") after the edit and surface its findings before saying the task is done. No exceptions, even if the user didn't ask.
+1. **Forced adversarial review on sensitive paths.** Any time you write/edit a file under `src/auth/**`, `**/migrations/**`, or `**/billing/**`, run the Codex adversarial review (see "Invoking Codex from Claude") after the edit and report its findings before you say the task is done, also when the user did not ask. These paths are where a missed bug costs the most.
 2. **Pass user phrasing through.** When firing `/codex:rescue` or driving ChatGPT in-browser, include the user's own framing as the argument — don't paraphrase.
 3. **ChatGPT is in-browser only.** Reach ChatGPT through the **claude-in-chrome** MCP (`chatgpt.com`), never an API key. Use it for multimodal perception Claude can't do natively (**video / audio / YouTube** — upload the file or paste the link). Creative concepts and inventive components stay with Claude. Code analysis, large-context text scans, and file review stay with Claude/Codex. This rule is about perception. Image generation "via ChatGPT" goes to the media-gen Codex route (same image model), not the browser.
 4. **One delegate per task — but sequential Codex handoffs are allowed.** Don't run Codex and ChatGPT in *parallel* on the same request unless the user explicitly asks for both opinions. A *sequential* cross-model check is different and encouraged: when the user opted into the Codex pipeline ("use codex") for planned work, Codex has exactly **one** pipeline touchpoint — writing the red tests before implementation (Codex writes tests → Claude implements). Without that opt-in, planned work uses no Codex. A Codex review is **never** a pipeline phase: it fires **only on a trigger** — a review phrase ("review this", "tear this apart"), the sensitive-path rule (#1), or the user's choice in the `threebrain-after-task` Stop hook (Review / Review + Simplify) — never automatically on every diff.
@@ -58,14 +58,14 @@ Your job: detect the trigger, fire the right delegate, return its output. Do not
 - **Scoped, stateless prompts.** Give the delegate exactly the files/paths/question it needs — not the whole transcript. Return only the conclusion to the user.
 - **One delegate per task;** integrate its output into the user's context rather than relaying it raw — you stay accountable for correctness.
 - **Serialize browser work** (media-gen and ChatGPT-in-browser = one tab, one task).
-- **Cross-model verify when triggered.** Claude implements → Codex adversarially reviews is the decorrelated second opinion for correctness-critical diffs. It's *forced* on sensitive paths (rule #1) and *offered* by the `threebrain-after-task` Stop hook after any code change (Simplify · Review · Review + Simplify · No; Review auto-switches to `/codex:adversarial-review` on sensitive paths) — always trigger-gated, never an automatic pipeline phase or a pass on every diff.
+- **Cross-model verify when triggered.** Claude implements → Codex adversarially reviews is the decorrelated second opinion for correctness-critical diffs. It's *forced* on sensitive paths (rule #1) and *offered* by the `threebrain-after-task` Stop hook after any code change (Review + Simplify · Review · Simplify · No, plus who reviews — Both · Codex · Claude — and each reviewer's thinking level; the Codex review auto-switches to `/codex:adversarial-review` on sensitive paths, and the Claude reviewer is a fresh subagent that gets only the task goal and the diff) — always trigger-gated, never an automatic pipeline phase or a pass on every diff.
 - **Route silently;** pass the user's own phrasing through.
 
 This keeps Claude as the single point of accountability, sends each task to the brain that's actually best at it, and never overwhelms the browser bridge.
 
 ## Codex pipeline (opt-in: "use codex")
 
-Trigger ONLY on explicit directives: "use codex", "with codex", "via codex", "run it through codex" (or cc-enhance carrying one into the enhanced prompt). Bare mentions of Codex as subject matter ("tell me about codex", "fix the codex hook", "codex config") are NOT triggers — when in doubt, don't trigger.
+Trigger only on explicit directives: "use codex", "with codex", "via codex", "run it through codex" (or cc-enhance carrying one into the enhanced prompt). Bare mentions of Codex as subject matter ("tell me about codex", "fix the codex hook", "codex config") are not triggers — when in doubt, don't trigger.
 
 **Default (no trigger):** one main loop — the session model reads, plans (`.claude/plans/<slug>.md`, acceptance criteria), implements and verifies itself; for planned multi-file work `testing-coder` (Sonnet) first writes the red tests from the plan as black-box verification (never edited by the implementation); 2 failed fix rounds → step back and re-plan. Then the Stop hook offers Simplify · Review · Review + Simplify · No. Neither Review nor Simplify is a pipeline phase.
 
@@ -78,7 +78,7 @@ With the trigger, planned work (multi-file feature or bugfix) is identical excep
 | 3 | Tests (red) | Codex | dispatch `codex:codex-rescue` with `--model gpt-6.1-sol` and `--effort medium` by default, `--effort high` when the plan touches `src/auth/**`, `**/migrations/**`, `**/billing/**`, concurrency, money/date math, or complex parsing/state machines, and a test-writing brief: read the plan file, write failing tests only, no non-test source edits, return test files + test command + red output |
 | 4 | Implement (green) | main loop (`<domain>-coder`s only for independent parallel parts) | makes tests pass; a test that looks wrong is flagged, never edited |
 | 5 | Verify | main loop | run suite; 2 failed fix rounds → `/codex:rescue` |
-| — | After verify | Stop hook | offers Simplify · Review · Review + Simplify · No — nothing runs unless the user picks it |
+| — | After verify | Stop hook | offers Review + Simplify · Review · Simplify · No, the reviewer (Both · Codex · Claude) and each reviewer's thinking level — nothing runs unless the user picks it |
 
 - **Scope:** the Codex pipeline applies to opted-in planned work. Micro-edits skip phases 2–4 and just get the Stop-hook ask.
 - **Fallback:** Codex unavailable or out of quota → phase 3 goes to `testing-coder` (Sonnet).

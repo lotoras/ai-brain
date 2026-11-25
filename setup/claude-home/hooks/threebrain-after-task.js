@@ -3,19 +3,26 @@
 /*
  * threebrain-after-task.js — Claude Code "Stop" hook.
  *
- * Fires ONLY when this task is confirmed to have changed code — i.e. an
+ * Fires only when this task is confirmed to have changed code — i.e. an
  * Edit/Write/MultiEdit/NotebookEdit tool_use is found since the last typed user
  * turn (scratchpad-only writes don't count) — to ask whether to run a threebrain pass over the changes
- * (Simplify / Review / Review + Simplify / No) before it finishes. In every other
+ * (Review + Simplify / Review / Simplify / No) before it finishes. The same dialog holds three
+ * follow-up questions: who reviews (Both / Codex / Claude) and the thinking level of each reviewer.
+ * Each follow-up ends with a show condition, ` [when: <header> = <label> | <label>]`; the
+ * prompt-board question card shows it only while that condition holds (the terminal dialog has no
+ * such support and shows all four). The first option of the follow-ups is a proposal the hook
+ * derives from the change (sensitive path, number of distinct changed files). Each reviewer starts fresh: Claude as a fresh subagent with the chosen `effort`,
+ * Codex as its own process. In every other
  * case it stays silent: read-only / Q&A tasks AND any case where history can't be
  * inspected (no/unreadable transcript). Strict allow-list — when in doubt, silent.
  *
  * Order: "Review + Simplify" runs the Review first, fixes the accepted findings in the
- * main loop, and runs Simplify LAST (so the final code is the simplified one).
+ * main loop, and runs Simplify last (so the final code is the simplified one).
  *
  * Sensitive paths: the non-scratchpad file_path / notebook_path of every mutating
  * tool_use is collected. If any matches src/auth/, /migrations/ or /billing/ (also at the path
- * start; `\` normalised to `/`), the Review option becomes the adversarial review.
+ * start; `\` normalised to `/`), the Codex review becomes the adversarial review and the
+ * proposal becomes both reviewers.
  *
  * Delegated edits: subagent turns are NOT in the main transcript. They live in
  *   <dir of transcript_path>/<transcript basename without .jsonl>/subagents/agent-<agentId>.jsonl
@@ -40,7 +47,7 @@
  * via SendMessage (Bash background tasks have no meta file). That state is window-independent and
  * resume-aware; an agent whose transcript hasn't been written for 30 min is treated as dead.
  * While agents are pending (even with nothing changed yet) the hook records the window in
- * <session>/threebrain-deferred.json ({ changed, sensitive, agents: { id: earliest boundary } }),
+ * <session>/threebrain-deferred.json ({ changed, sensitive, agents: { id: earliest boundary }, files }),
  * so edits survive typed user turns in between — no cross-turn transcript walking. Once nothing
  * is pending the next Stop replays it (scanning each recorded agent from its recorded boundary),
  * asks if code changed, and deletes the file; the hook's own reason (guard 2) also deletes it.
@@ -48,6 +55,9 @@
  * Review invocation: /codex:review and /codex:adversarial-review are user-only slash
  * commands (disable-model-invocation), so the reason names the command a Haiku relay can
  * actually run: `node "<plugin>/scripts/codex-companion.mjs" review --scope working-tree`.
+ * Those two commands take no effort flag (they use `model_reasoning_effort` from
+ * ~/.codex/config.toml, read at run time), so for another Codex level the reason names `task --fresh --effort <level>` with a read-only
+ * review brief instead.
  *
  * Wired in ~/.claude/settings.json:
  *   "hooks": { "Stop": [ { "hooks": [
@@ -135,11 +145,12 @@ function readDeferred(tpath) {   // null = no file; {} = file with unreadable co
   try { txt = fs.readFileSync(deferredPath(tpath), 'utf8'); } catch (_) { return null; }
   try { return JSON.parse(txt) || {}; } catch (_) { return {}; }
 }
-// Merge into the file: { changed, sensitive, agents: { <pendingId>: <since ms epoch | null> } }.
+// Merge into the file: { changed, sensitive, agents: { <pendingId>: <since ms epoch | null> }, files }.
+// `files` = the changed paths seen so far, so the replayed proposal counts the whole change.
 // `since` is the EARLIEST window boundary seen while the agent was pending (existing entries win;
 // null = no boundary, scan all), so the completion Stop can still find the agent's earlier edits
 // even though its own window starts at a newer typed turn.
-function writeDeferred(tpath, changed, sensitive, ids, since) {
+function writeDeferred(tpath, changed, sensitive, ids, since, files) {
   try {
     const prev = readDeferred(tpath) || {};
     const agents = prev.agents && typeof prev.agents === 'object' ? prev.agents : {};
@@ -147,8 +158,9 @@ function writeDeferred(tpath, changed, sensitive, ids, since) {
       if (!Object.prototype.hasOwnProperty.call(agents, id)) agents[id] = isNaN(since) ? null : since;
     });
     fs.mkdirSync(path.dirname(deferredPath(tpath)), { recursive: true });
+    const seen = Array.from(new Set((Array.isArray(prev.files) ? prev.files : []).concat(files)));
     fs.writeFileSync(deferredPath(tpath), JSON.stringify({
-      changed: !!prev.changed || changed, sensitive: !!prev.sensitive || sensitive, agents: agents
+      changed: !!prev.changed || changed, sensitive: !!prev.sensitive || sensitive, agents: agents, files: seen
     }));
   } catch (_) { /* best effort */ }
 }
@@ -182,26 +194,77 @@ function resolveCompanion() {
   } catch (_) { return null; }
 }
 
-function ask(sensitive) {
+// Thinking levels offered per reviewer (AskUserQuestion takes at most 4 options; "Other" is free text).
+const CLAUDE_EFFORTS = ['medium', 'high', 'xhigh', 'max'];
+const CODEX_EFFORTS = ['low', 'medium', 'high', 'xhigh'];
+// The native review commands take no effort flag: they run at `model_reasoning_effort` from
+// ~/.codex/config.toml. So only that level uses them; every other level uses the task command.
+// No config (or no such key) -> 'high', the level the setup scripts pin. A level that is not on
+// offer -> '' (no option matches, so the task command is always used).
+function codexNativeEffort() {
+  try {
+    const m = /^\s*model_reasoning_effort\s*=\s*["']?([a-z]+)/m
+      .exec(fs.readFileSync(path.join(os.homedir(), '.codex', 'config.toml'), 'utf8'));
+    if (!m) return 'high';
+    return CODEX_EFFORTS.indexOf(m[1]) !== -1 ? m[1] : '';
+  } catch (_) { return 'high'; }
+}
+// More distinct changed files than this counts as a big change.
+const BIG_CHANGE_FILES = 5;
+
+// `first` moved to the front of `list`, as a quoted " / "-separated option row.
+function optionRow(list, first) {
+  return [first].concat(list.filter(function (x) { return x !== first; }))
+    .map(function (x) { return '"' + x + '"'; }).join(' / ');
+}
+
+// The pre-filled proposal: who reviews and at which thinking level, from what changed.
+function proposal(sensitive, fileCount, native) {
+  // Codex stays at the native level here, so the proposal runs the real adversarial-review command.
+  if (sensitive) return { reviewer: 'Both', claude: 'high', codex: native || 'high', why: 'a sensitive path (src/auth/, migrations/, billing/) changed' };
+  if (fileCount > BIG_CHANGE_FILES) return { reviewer: 'Both', claude: 'high', codex: 'high', why: fileCount + ' files changed' };
+  return { reviewer: 'Codex', claude: 'medium', codex: 'high', why: 'a small change' };
+}
+
+function ask(sensitive, fileCount) {
   const sub = sensitive ? 'adversarial-review' : 'review';
+  const native = codexNativeEffort(); // read only when asking, not on every silent Stop
+  const prop = proposal(sensitive, fileCount, native);
   const companion = resolveCompanion();
-  const reviewCmd = companion
-    ? 'node "' + companion + '" ' + sub + ' --scope working-tree'
-    : "the installed codex@openai-codex plugin's scripts/codex-companion.mjs with \"" + sub + " --scope working-tree\"";
-  const reviewHandoff = 'by delegating to a subagent with model "haiku" that runs exactly that one Bash command and relays its stdout word-for-word, never summarising or reviewing the code itself (/codex:' + sub + ' is a user-only slash command, so the relay must run the command, not the slash command)';
+  const script = companion
+    ? 'node "' + companion + '"'
+    : "the installed codex@openai-codex plugin's scripts/codex-companion.mjs with";
+  const nativeCmd = companion
+    ? script + ' ' + sub + ' --scope working-tree'
+    : script + ' "' + sub + ' --scope working-tree"';
+  const brief = 'Review the uncommitted working-tree changes of this repository (git status, git diff, untracked files) for correctness bugs. Read-only: change no files. Report the findings by severity with file:line.'
+    + (sensitive ? ' Be adversarial: challenge the design and its assumptions, and look for auth, data-loss and race problems.' : '');
+  const taskCmd = companion
+    ? script + ' task --fresh --effort <level> "' + brief + '"'
+    : script + ' "task --fresh --effort <level>" and this prompt: "' + brief + '"';
+  const relay = 'through a subagent with model "haiku" that runs exactly that one Bash command and relays its stdout word-for-word, without summarising or reviewing the code itself (/codex:' + sub + ' is a user-only slash command, so the relay runs the command, not the slash command)';
   const simplifyPass = 'run /simplify on the code you just changed as an Opus pass (if the session model is not Opus, dispatch the pass to a subagent with model "opus")';
   const reason = [
-    MARKER + ': This task changed code. Before you finish, do NOT stop yet —',
-    'ask the user with the AskUserQuestion tool (header "threebrain",',
-    'question "Run a threebrain pass over what just changed?") offering exactly these options:',
-    '"Simplify" — ' + simplifyPass + ';',
-    '"Review" — trigger the Codex review (' + reviewCmd + ') ' + reviewHandoff + ';',
-    '"Review + Simplify" — run the Review first (' + reviewCmd + ', same handoff), then fix the accepted findings yourself in the main loop, then run Simplify LAST: ' + simplifyPass + ';',
-    '"No" — skip and stop.',
+    MARKER + ': This task changed code. Before you finish, do not stop yet.',
+    'Ask the user with one AskUserQuestion call that holds these four questions in this order. Copy each question text exactly, with its "[when: ...]" tag: the prompt-board card shows a tagged question only while that condition holds. Keep the option order: the first option of questions 2 to 4 is the proposal (' + prop.why + '), so add " (Recommended)" to its label.',
+    '1. header "threebrain", question "Run a threebrain pass over what just changed?", options "Review + Simplify" / "Review" / "Simplify" / "No".',
+    '2. header "Reviewer", question "Who reviews? Each reviewer starts in a new chat. [when: threebrain = Review + Simplify | Review]", options ' + optionRow(['Both', 'Codex', 'Claude'], prop.reviewer) + '.',
+    '3. header "Claude level", question "Thinking level for the Claude reviewer? [when: Reviewer = Both | Claude]", options ' + optionRow(CLAUDE_EFFORTS, prop.claude) + '.',
+    '4. header "Codex level", question "Thinking level for the Codex reviewer? [when: Reviewer = Both | Codex]", options ' + optionRow(CODEX_EFFORTS, prop.codex) + '.',
+    'Use an answer only when its condition holds; ignore the others. If a question applies but has no answer, use its first option.',
     sensitive
-      ? 'A sensitive path (src/auth/, migrations/, billing/) was changed, so the sensitive-path rule forces adversarial review — recommend "Review" or "Review + Simplify".'
+      ? 'A sensitive path (src/auth/, migrations/, billing/) was changed, so the sensitive-path rule calls for the Codex adversarial review: if the user picks a pass without a Review or a reviewer without Codex, say so in one line before you act.'
       : '',
-    'Then act on the choice, routing silently per the threebrain skill. If the user picks "No", just stop.'
+    'Then act on the answers:',
+    'Claude reviewer — start a fresh subagent (Agent tool, subagent_type "general-purpose", not a fork, no model so it runs on the session model, `effort` set to the chosen level). Its brief holds only the task goal, the repository path and this instruction: "' + brief + '" Do not give it your reasoning or your conclusions.',
+    'Codex reviewer — ' + (native
+      ? 'at effort "' + native + '" (the level in ~/.codex/config.toml) run ' + nativeCmd + '; at another level run '
+      : 'run ') + taskCmd + ' with <level> replaced. Run it ' + relay + '.',
+    '"Both" — start the two reviewers in the same message so they run side by side, then merge their findings.',
+    '"Simplify" — ' + simplifyPass + '.',
+    '"Review + Simplify" — run the Review first, fix the accepted findings yourself in the main loop, then run Simplify last: ' + simplifyPass + '.',
+    '"No" — skip and stop.',
+    'Route silently per the threebrain skill.'
   ].filter(Boolean).join(' ');
   process.stdout.write(JSON.stringify({ decision: 'block', reason }));
   process.exit(0);
@@ -304,7 +367,7 @@ const pending = pendingAgents(tp);
 if (pending.length) {
   // Blind spot -> no reliable boundary: don't record the agents (a null `since` would replay
   // their whole history, including edits from earlier turns). Still defer.
-  writeDeferred(tp, changedCode, sensitive, blindSpot ? [] : pending, boundaryTs);
+  writeDeferred(tp, changedCode, sensitive, blindSpot ? [] : pending, boundaryTs, changedPaths);
   stop();
 }
 const deferred = readDeferred(tp);
@@ -319,7 +382,8 @@ if (deferred) {
     if (SAFE_AGENT_ID.test(id) && scanSubagent(tp, id, since, filePaths)) deferredChanged = true;
   });
   deferredSensitive = !!deferred.sensitive || filePaths.some(function (p) { return SENSITIVE_PATH.test(p); });
+  changedPaths.push(...filePaths, ...(Array.isArray(deferred.files) ? deferred.files : []));
   clearDeferred(tp); // always consumed once nothing is pending (ask or not)
 }
-if (changedCode || deferredChanged) ask(sensitive || deferredSensitive);
+if (changedCode || deferredChanged) ask(sensitive || deferredSensitive, new Set(changedPaths).size);
 stop();

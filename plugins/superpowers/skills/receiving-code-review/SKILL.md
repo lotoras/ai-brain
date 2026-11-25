@@ -19,14 +19,14 @@ WHEN receiving code review feedback:
 1. READ: Complete feedback without reacting
 2. UNDERSTAND: Restate requirement in own words (or ask)
 3. VERIFY: Check against codebase reality
-4. EVALUATE: Technically sound for THIS codebase?
+4. EVALUATE: Technically sound for this codebase?
 5. RESPOND: Technical acknowledgment or reasoned pushback
 6. IMPLEMENT: One item at a time, test each
 ```
 
 ## Forbidden Responses
 
-**NEVER:**
+**Never:**
 - "You're absolutely right!" (explicit CLAUDE.md violation)
 - "Great point!" / "Excellent feedback!" (performative)
 - "Let me implement that now" (before verification)
@@ -41,7 +41,7 @@ WHEN receiving code review feedback:
 
 ```
 IF any item is unclear:
-  STOP - do not implement anything yet
+  stop - do not implement anything yet
   ASK for clarification on unclear items
 
 WHY: Items may be related. Partial understanding = wrong implementation.
@@ -66,8 +66,8 @@ You understand 1,2,3,6. Unclear on 4,5.
 
 ### From External Reviewers
 ```
-BEFORE implementing:
-  1. Check: Technically correct for THIS codebase?
+Before implementing:
+  1. Check: Technically correct for this codebase?
   2. Check: Breaks existing functionality?
   3. Check: Reason for current implementation?
   4. Check: Works on all platforms/versions?
@@ -101,7 +101,7 @@ IF reviewer suggests "implementing properly":
 
 ```
 FOR multi-item feedback:
-  1. Clarify anything unclear FIRST
+  1. Clarify anything unclear first
   2. Then implement in this order:
      - Blocking issues (breaks, security)
      - Simple fixes (typos, imports)
@@ -140,12 +140,12 @@ When feedback IS correct:
 ❌ "Great point!"
 ❌ "Thanks for catching that!"
 ❌ "Thanks for [anything]"
-❌ ANY gratitude expression
+❌ Any gratitude expression
 ```
 
 **Why no thanks:** Actions speak. Just fix it. The code itself shows you heard the feedback.
 
-**If you catch yourself about to write "Thanks":** DELETE IT. State the fix instead.
+**If you catch yourself about to write "Thanks":** Delete it. State the fix instead.
 
 ## Gracefully Correcting Your Pushback
 

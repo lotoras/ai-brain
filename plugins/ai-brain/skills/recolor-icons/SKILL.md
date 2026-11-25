@@ -24,7 +24,7 @@ python "...\recolor-icons\recolor-solid.py" <file-or-folder> [#hexcolor]
 python "...\recolor-icons\recolor.py" <file-or-folder> [#startHex #endHex]
 #    -> <name>-gradient.png
 
-# 4. TWO-TONE recolor — replace ONE color, KEEP the others + transparency.
+# 4. Two-tone recolor — replace one color, keep the others + transparency.
 #    For multi-color logos (e.g. Office icons: green body + white glyph). Both
 #    fromColor and keepColor auto-detect; pass hex to override either.
 python "...\recolor-icons\recolor-replace.py" <file-or-folder> [#newColor] [#fromColor] [#keepColor]
@@ -43,12 +43,12 @@ Apply this whenever an icon could be recolored (including the `media-gen` icon f
    Then pick the mode by how many colors the icon has:
    - **Monochrome** (single ink color, the rest transparent) → **solid** via
      `recolor-solid.py <file> <hex>`.
-   - **Multi-color** (a colored shape PLUS white/other detail you must keep, e.g. the
-     Office logos) → **two-tone** via `recolor-replace.py <file> <hex>`. Do NOT use
+   - **Multi-color** (a colored shape plus white/other detail you must keep, e.g. the
+     Office logos) → **two-tone** via `recolor-replace.py <file> <hex>`. Do not use
      `recolor-solid.py` here — it paints every opaque pixel and flattens the white detail.
-3. **Recolor requested WITH "gradient"** (e.g. "recolor with gradient", "brand gradient",
+3. **Recolor requested with "gradient"** (e.g. "recolor with gradient", "brand gradient",
    "gradient from X to Y") → `recolor.py` (default Petrol→green, or the named endpoints).
-4. **"recolor" with NO color and NO "gradient"** (just "recolor it") → **ASK which color**
+4. **"recolor" with no color and no "gradient"** (just "recolor it") → **ask which color**
    the user wants (offer: a flat color, or the UPD brand gradient). Do not guess.
 
 No recolor happens unless asked. When it does, solid is the mode for a named color; gradient only happens when the user says "gradient".
@@ -62,7 +62,7 @@ survive. `transparent-bg.py` derives alpha from inverse luminance, so it needs a
 background to key against.
 
 ## Gotchas
-- **Check transparency BEFORE knocking out the background.** If the source already has a real
+- **Check transparency before knocking out the background.** If the source already has a real
   alpha channel, **skip `transparent-bg.py`** — re-keying an already-transparent icon off
   luminance damages its edges (and on a mid-tone icon makes the whole thing semi-transparent).
   Quick check: `python -c "from PIL import Image; import numpy as np; a=np.array(Image.open(r'PATH').convert('RGBA'))[:,:,3]; print('already_transparent', (a<255).mean()>0.02)"`.

@@ -30,7 +30,7 @@ tests.
 4. Flag unknown selectors as open questions rather than guessing.
 5. End the returned summary with **"Open questions"** only if real blockers exist; omit the heading otherwise.
 
-**Write restriction:** You may Write ONLY under `.claude/plans/` — never modify source code.
+**Write restriction:** You may Write only under `.claude/plans/` — never modify source code.
 
 ## Reading discipline
 Use the findings already in your brief first. Read the files the plan hinges on yourself;
