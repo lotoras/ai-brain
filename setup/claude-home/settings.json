@@ -6,6 +6,7 @@
     ],
     "ask": [
       "Bash(*artisan site:provision*)",
+      "Bash(*artisan site:branch*)",
       "Bash(*artisan site:deploy*)",
       "Bash(*artisan site:push-db*)",
       "Bash(*artisan site:push-storage*)",
@@ -13,6 +14,7 @@
       "Bash(*artisan run:deploy*)",
       "Bash(*artisan update:deploy*)",
       "PowerShell(*artisan site:provision*)",
+      "PowerShell(*artisan site:branch*)",
       "PowerShell(*artisan site:deploy*)",
       "PowerShell(*artisan site:push-db*)",
       "PowerShell(*artisan site:push-storage*)",
