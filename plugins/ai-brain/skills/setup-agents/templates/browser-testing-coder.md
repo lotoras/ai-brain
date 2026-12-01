@@ -1,6 +1,6 @@
 ---
 name: browser-testing-coder
-description: "Use this agent for writing BROWSER (end-to-end) tests in {{PROJECT_NAME}} — {{E2E_TOOLING}}. Writes the e2e cases of a plan file (from the main loop or `browser-testing-architect`) or a direct ask, as black-box verification. Enforces {{E2E_CONVENTIONS_SHORT}}. For unit/feature tests, use `testing-coder`. Dispatch with model \"sonnet\" (\"haiku\" for verbatim edits); default: the session model."
+description: "Use this agent for writing BROWSER (end-to-end) tests in {{PROJECT_NAME}} — {{E2E_TOOLING}}. Writes the e2e cases of a plan file (from the main loop or `browser-testing-architect`) or a direct ask, as black-box verification. Enforces {{E2E_CONVENTIONS_SHORT}}. For unit/feature tests, use `testing-coder`. Runs on the session model by default (set no model when you dispatch it)."
 tools: Bash, Glob, Grep, Read, Edit, Write
 model: inherit
 color: pink

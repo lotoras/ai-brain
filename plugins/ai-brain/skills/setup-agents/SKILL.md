@@ -14,8 +14,8 @@ itself. Agents exist only where a split is by **context**, not by role:
 
 | Agent(s) | Used for | Tools | Model |
 |---|---|---|---|
-| `testing-coder` (+ `browser-testing-coder` if e2e) | **black-box verification** — red tests from the plan for planned multi-file work; test infrastructure | read+write: `Bash, Glob, Grep, Read, Edit, Write` | `inherit` frontmatter (the session model); dispatched `sonnet` (`haiku` for verbatim edits) |
-| `<domain>-coder` | **parallel fan-out** — independent files/layers in a Workflow, many-file mechanical edits | read+write | `inherit` frontmatter (the session model, for parts that need judgment); dispatched `sonnet` (well-specified) or `haiku` (verbatim) |
+| `testing-coder` (+ `browser-testing-coder` if e2e) | **black-box verification** — red tests from the plan for planned multi-file work; test infrastructure | read+write: `Bash, Glob, Grep, Read, Edit, Write` | `inherit` frontmatter; dispatched with no `model` by default (the session model) |
+| `<domain>-coder` | **parallel fan-out** — independent files/layers in a Workflow, many-file mechanical edits | read+write | `inherit` frontmatter; dispatched with no `model` by default (the session model) — a cheaper model is fine for a part you judge simple and low-risk |
 | `<domain>-architect`, `testing-architect` (+ `browser-testing-architect`) | **on-demand** design / test-plan pass when the user asks | read-only + explore dispatch: `Bash, Read, Glob, Grep, Write, Agent(Explore, general-purpose)` | `inherit` (the session model) |
 | `Explore` dispatches (not provisioned) | **locating** things in an unknown scope — returns paths and line ranges, not conclusions | — | `haiku` |
 | fork (not provisioned) | a side task or a second approach that needs **this conversation's context** | same as the session | the session model |
@@ -105,5 +105,5 @@ doubt, workflow", Fable strict orchestrator). Touch only `.claude/**` and `CLAUD
    conventions in the bodies stay. Never delete agent files.
 5. **Sweep.** `grep -rn` over `.claude/` and `CLAUDE.md` for `cheapest tier`, `when in doubt,
    workflow`, `strict orchestrator`, `fable-edit-guard`, `Fable-upgradeable`, `Session-model
-   discipline`, `Sonnet/Haiku-dispatchable`, `use ultracode` → zero hits. No unreplaced `{{…}}`.
+   discipline`, `Sonnet/Haiku-dispatchable`, `Dispatch with model`, `use ultracode` → zero hits. No unreplaced `{{…}}`.
 6. **Report** the files changed and the list of project-specific items carried over.

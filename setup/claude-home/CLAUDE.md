@@ -13,16 +13,16 @@ does the agent need this conversation's context?
   archaeology) → Haiku `Explore` that returns paths and line ranges, not conclusions, ≤300 words.
   What you must understand, you read yourself, once. Known files you read yourself.
 - **No, and the parts are independent** (multi-concern review, many-file edit, research across
-  sources) → a Workflow of fresh workers. Choose each worker's model by the judgment the part
-  needs: `haiku` for verbatim edits, `sonnet` for well-specified coding, and no model for
-  review, design or debugging (it then runs on the session model). If you already read the
-  files to plan the work, do it yourself or fork.
+  sources) → a Workflow of fresh workers. By default set no `model` on a worker, so it runs
+  on the session model: a cheaper model also makes mistakes on work that looks mechanical.
+  This is a default, not a ban: a cheaper model is fine for a part you judge simple and
+  low-risk, and Haiku fits well for locating things. If you already read the files to plan
+  the work, do it yourself or fork.
 - **It must not see how the work was done** → black-box check: red tests from the plan by
   `testing-coder` (Codex when I say "use codex") for planned multi-file work, or a Codex review.
 
-Effort: forks and session-model workers keep the session's effort; never set `effort` on them.
-Haiku and Sonnet workers use their own level. One exception: the after-task Claude reviewer runs
-at the level I pick in the after-task dialog.
+Effort: forks and session-model workers keep the session's effort; do not set `effort` on them.
+One exception: the after-task Claude reviewer runs at the level I pick in the after-task dialog.
 
 Briefs for spawned agents are self-contained (objective, paths, findings, output format); returns
 are `Result / Files changed / Deviations / Open questions`, ≤200 words. Project `*-architect` /
@@ -100,8 +100,8 @@ the thinking level of each reviewer. In prompt-board a follow-up shows only when
 it makes it apply; the terminal dialog shows all four. The first option of the follow-ups is the
 hook's proposal for this change (sensitive path or more than 5 files → both reviewers).
 Each reviewer starts in a new chat: Claude as a fresh subagent on the session model at the chosen
-effort, with only the task goal and the diff; Codex through a Haiku relay that runs the command and
-returns the output verbatim. The Codex review becomes `/codex:adversarial-review` when
+effort, with only the task goal and the diff; Codex as its own process, started by the main loop
+with one Bash command in the background, its output shown unchanged. The Codex review becomes `/codex:adversarial-review` when
 `src/auth/**`, `**/migrations/**`, or `**/billing/**` were touched (at Codex level `high`; another
 level runs a Codex task with an adversarial review brief). Let the hook be the single ask:
 do not also offer a threebrain pass in prose, and stay silent on read-only / Q&A tasks. Simplify

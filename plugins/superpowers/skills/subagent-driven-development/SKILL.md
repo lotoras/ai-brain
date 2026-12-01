@@ -88,16 +88,16 @@ digraph process {
 
 ## Model Selection
 
-Use the least powerful model that can handle each role to conserve cost and increase speed.
+By default set no `model` on a subagent, so it runs on the session model at the session's effort: a cheaper model also makes mistakes on work that looks mechanical.
 
-**Mechanical implementation tasks** (isolated functions, clear specs, 1-2 files): use `model: "haiku"` for verbatim edits and `model: "sonnet"` for well-specified coding.
+This is a default, not a ban: a cheaper model is fine for a task you judge simple and low-risk, and Haiku fits well for locating things.
 
-**Judgment tasks** (multi-file integration, debugging, architecture, design, review): set no `model`. The subagent then runs on the session model at the session's effort.
+**Judgment tasks** (multi-file integration, debugging, architecture, design, review): set no `model`.
 
 **Task complexity signals:**
-- Touches 1-2 files with a complete spec → cheap model
-- Touches multiple files with integration concerns → standard model
-- Requires design judgment or broad codebase understanding → most capable model
+- Touches 1-2 files with a complete spec, and a mistake is cheap to catch → a cheaper model is fine
+- Touches multiple files with integration concerns → no `model` (the session model)
+- Requires design judgment or broad codebase understanding → no `model` (the session model)
 
 ## Handling Implementer Status
 
@@ -111,7 +111,7 @@ Implementer subagents report one of four statuses. Handle each appropriately:
 
 **BLOCKED:** The implementer cannot complete the task. Assess the blocker:
 1. If it's a context problem, provide more context and re-dispatch with the same model
-2. If the task requires more reasoning, re-dispatch with a more capable model (haiku → sonnet → no `model`, which runs on the session model)
+2. If the task requires more reasoning, and the subagent ran on a cheaper model, re-dispatch with no `model`, so it runs on the session model
 3. If the task is too large, break it into smaller pieces
 4. If the plan itself is wrong, escalate to the human
 

@@ -123,9 +123,9 @@ Spawn only for a context reason, never to split by role (architect → coder →
 - **Bulky reads** whose raw output isn't needed (unknown-scope sweeps, big logs, git archaeology)
   → Haiku `Explore`, ≤300-word return.
 - **Independent parallel work** that benefits from fresh contexts (multi-concern review, research
-  across sources, mechanical edits across many files) → a Workflow; every `agent()` sets `model`
-  or `agentType` (Haiku for sweeps and verbatim edits, Sonnet for well-specified coding, Opus for
-  judgment).
+  across sources, mechanical edits across many files) → a Workflow; by default an `agent()` sets no
+  `model`, so it runs on the session model (a cheaper model is fine for a part judged simple and
+  low-risk; Haiku fits well for locating things).
 - **Black-box verification**: red tests from the plan by `testing-coder` (Codex when I say
   "use codex") for planned multi-file work, or a Codex review.
 
@@ -188,4 +188,4 @@ Made after Fable 5.2 came out (ai-brain plugin 0.14.0). They replace the Fable a
 - **No effort question:** the effort WARN in `session-model-guard` is removed. A Sonnet session now gets the main-loop policy too.
 - **"use fable" is retired:** removed from the global CLAUDE.md, `cc-enhance` (Step 1.6), `setup-agents` and the architect agents. Fable is selected as the session model.
 - **Spawn rule:** one question first — does the agent need this conversation's context? Yes → main loop or a fork (same model, shared cache). No, locate only → Haiku `Explore` that returns paths, not conclusions. No, independent parts → a Workflow of fresh workers. Must not see the work → black-box check.
-- **Worker model:** `haiku` for verbatim edits, `sonnet` for well-specified coding, the session model for judgment. Agent frontmatter is `model: inherit`, so forks and session-model workers keep the session's model and effort.
+- **Worker model:** by default no `model` on a worker, so it runs on the session model: a cheaper model also makes mistakes on work that looks mechanical. This is a default, not a ban: a cheaper model is fine for a part judged simple and low-risk, and Haiku fits well for locating things. Agent frontmatter is `model: inherit`, so forks and session-model workers keep the session's model and effort.

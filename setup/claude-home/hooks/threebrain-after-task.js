@@ -53,8 +53,8 @@
  * asks if code changed, and deletes the file; the hook's own reason (guard 2) also deletes it.
  *
  * Review invocation: /codex:review and /codex:adversarial-review are user-only slash
- * commands (disable-model-invocation), so the reason names the command a Haiku relay can
- * actually run: `node "<plugin>/scripts/codex-companion.mjs" review --scope working-tree`.
+ * commands (disable-model-invocation), so the reason names the command the main loop can
+ * actually run (one Bash call in the background, output shown unchanged): `node "<plugin>/scripts/codex-companion.mjs" review --scope working-tree`.
  * Those two commands take no effort flag (they use `model_reasoning_effort` from
  * ~/.codex/config.toml, read at run time), so for another Codex level the reason names `task --fresh --effort <level>` with a read-only
  * review brief instead.
@@ -242,7 +242,7 @@ function ask(sensitive, fileCount) {
   const taskCmd = companion
     ? script + ' task --fresh --effort <level> "' + brief + '"'
     : script + ' "task --fresh --effort <level>" and this prompt: "' + brief + '"';
-  const relay = 'through a subagent with model "haiku" that runs exactly that one Bash command and relays its stdout word-for-word, without summarising or reviewing the code itself (/codex:' + sub + ' is a user-only slash command, so the relay runs the command, not the slash command)';
+  const relay = 'yourself as one Bash command in the background (it takes minutes) and show its stdout unchanged, without summarising it (/codex:' + sub + ' is a user-only slash command, so run the command, not the slash command)';
   const simplifyPass = 'run /simplify on the code you just changed as an Opus pass (if the session model is not Opus, dispatch the pass to a subagent with model "opus")';
   const reason = [
     MARKER + ': This task changed code. Before you finish, do not stop yet.',

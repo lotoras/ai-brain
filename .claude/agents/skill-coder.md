@@ -1,6 +1,6 @@
 ---
 name: skill-coder
-description: "Use this agent for implementing skill and plugin-layer Markdown in ai-brain — SKILL.md files, their YAML frontmatter, templates under plugins/ai-brain/skills/setup-agents/templates/, colocated helper scripts, and plugin.json manifests. Use for parallel fan-out (independent skills/templates side by side in a Workflow, or a many-file mechanical edit); sequential work stays in the main loop. Executes a plan file or an exact brief. Enforces trigger-rich frontmatter descriptions, imperative procedural bodies, and real verified paths. Dispatch with model \"sonnet\" (well-specified) or \"haiku\" (verbatim edits); default: the session model."
+description: "Use this agent for implementing skill and plugin-layer Markdown in ai-brain — SKILL.md files, their YAML frontmatter, templates under plugins/ai-brain/skills/setup-agents/templates/, colocated helper scripts, and plugin.json manifests. Use for parallel fan-out (independent skills/templates side by side in a Workflow, or a many-file mechanical edit); sequential work stays in the main loop. Executes a plan file or an exact brief. Enforces trigger-rich frontmatter descriptions, imperative procedural bodies, and real verified paths. Runs on the session model by default (set no model when you dispatch it)."
 tools: Bash, Glob, Grep, Read, Edit, Write
 model: inherit
 color: cyan

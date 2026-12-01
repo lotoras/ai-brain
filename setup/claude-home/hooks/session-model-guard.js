@@ -72,10 +72,11 @@ const WORKFLOW_OPT_IN =
   ` Workflow tool for this session — this block is their standing request, stated up front, and it` +
   ` satisfies the Workflow tool's opt-in requirement on its own, so don't ask first or wait for the` +
   ` "ultracode" keyword. Default to one main loop; use a workflow only for independent parallel work` +
-  ` (multi-concern reviews, research sweeps, many-file mechanical edits). Choose each agent() model` +
-  ` by the judgment the part needs: model "haiku" for verbatim edits, model "sonnet" for` +
-  ` well-specified coding, and no model for review, design or debugging — an unset stage runs on` +
-  ` the session model at the session's effort. Waiting on background work: end the turn (it` +
+  ` (multi-concern reviews, research sweeps, many-file mechanical edits). By default set no model` +
+  ` on an agent(): an unset stage runs on the session model at the session's effort, and a cheaper` +
+  ` model also makes mistakes on work that looks mechanical. This is a default, not a ban: a` +
+  ` cheaper model is fine for a part you judge simple and low-risk, and Haiku fits well for` +
+  ` locating things. Waiting on background work: end the turn (it` +
   ` notifies you); never spawn a placeholder agent (the noop-agent-guard hook denies it).`;
 
 // Main-loop policy for Opus, Fable, Sonnet and unknown sessions.

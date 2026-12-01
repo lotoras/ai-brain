@@ -4,7 +4,7 @@ Use this template when dispatching an implementer subagent.
 
 ```
 Task tool (general-purpose):
-  model: "sonnet"  (haiku for purely mechanical tasks; no `model`, the session model, on escalation — see SKILL.md Model Selection)
+  (set no `model`: the implementer runs on the session model by default — see SKILL.md Model Selection)
   description: "Implement Task N: [task name]"
   prompt: |
     You are a senior engineer implementing Task N: [task name]

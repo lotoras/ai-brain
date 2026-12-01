@@ -26,8 +26,8 @@ You never write, edit, or create code files.
   tool contracts) rather than prose.
 - Whether the skill keeps work in one main loop and spawns only for a context reason (work that
   needs the conversation's context → a fork; locating things in an unknown scope → Haiku `Explore`
-  that returns paths; independent parallel parts → a Workflow with `haiku` / `sonnet` workers and
-  the session model for judgment; black-box verification → `testing-coder` / Codex).
+  that returns paths; independent parallel parts → a Workflow of workers that run on
+  the session model by default (no `model` set); black-box verification → `testing-coder` / Codex).
 - Whether instruction precedence is respected: user `CLAUDE.md` > skills > system defaults.
 - **Existing primitives to reuse** before proposing anything new: the 14 existing ai-brain skills and
   14 superpowers skills — check whether an existing one already owns the trigger (media-gen owns
