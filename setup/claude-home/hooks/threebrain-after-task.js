@@ -52,6 +52,14 @@
  * is pending the next Stop replays it (scanning each recorded agent from its recorded boundary),
  * asks if code changed, and deletes the file; the hook's own reason (guard 2) also deletes it.
  *
+ * Review pass: the reason plants a fixed sentence in each reviewer's brief and a fixed command for
+ * Codex, so the hook can find the reviewers it asked for: an Agent call whose prompt holds
+ * "Read-only: change no files", or a Bash / PowerShell call of codex-companion.mjs, made after
+ * the hook's latest reason. Two things then do not count as a new code change: (1) anything such
+ * a reviewer wrote itself; (2) main-loop edits that come after a reviewer's finish notification
+ * in the current window — those are the fixes of that pass. Edits made before the notification
+ * in the same window still count.
+ *
  * Review invocation: /codex:review and /codex:adversarial-review are user-only slash
  * commands (disable-model-invocation), so the reason names the command the main loop can
  * actually run (one Bash call in the background, output shown unchanged): `node "<plugin>/scripts/codex-companion.mjs" review --scope working-tree`.
@@ -292,7 +300,57 @@ try {
   stop();
 }
 
+// Ids of the reviewers started for the hook's latest ask (see "Review pass" in the header): the
+// agent id or background task id that the launch's tool_result names. Any error -> none.
+const REVIEW_BRIEF_MARK = 'Read-only: change no files';
+function reviewerIds(all) {
+  const ids = new Set();
+  try {
+    let from = -1;
+    for (let i = all.length - 1; i >= 0; i--) {
+      if (all[i].indexOf(REASON_SIGNATURE) === -1) continue;
+      let rec;
+      try { rec = JSON.parse(all[i]); } catch (_) { continue; }
+      if (rec && isHookReason(rec.message && rec.message.content)) { from = i; break; }
+    }
+    if (from === -1) return ids;
+    const launches = [];
+    for (let i = from + 1; i < all.length; i++) {
+      const line = all[i];
+      const isLaunch = line.indexOf(REVIEW_BRIEF_MARK) !== -1 || line.indexOf('codex-companion.mjs') !== -1;
+      const isResult = launches.some(function (id) { return line.indexOf(id) !== -1; });
+      if (!isLaunch && !isResult) continue;
+      let rec;
+      try { rec = JSON.parse(line); } catch (_) { continue; }
+      const content = rec && rec.message && rec.message.content;
+      if (!Array.isArray(content)) continue;
+      content.forEach(function (part) {
+        if (!part) return;
+        if (part.type === 'tool_use' && rec.type === 'assistant' && part.input) {
+          const inp = part.input;
+          const agent = part.name === 'Agent' && typeof inp.prompt === 'string'
+            && inp.prompt.indexOf(REVIEW_BRIEF_MARK) !== -1;
+          const codex = (part.name === 'Bash' || part.name === 'PowerShell') && typeof inp.command === 'string'
+            && inp.command.indexOf('codex-companion.mjs') !== -1 && /\b(review|adversarial-review|task)\b/.test(inp.command);
+          if ((agent || codex) && typeof part.id === 'string') launches.push(part.id);
+        } else if (part.type === 'tool_result' && launches.indexOf(part.tool_use_id) !== -1) {
+          const tur = rec.toolUseResult;
+          if (tur && typeof tur.agentId === 'string') ids.add(tur.agentId);
+          const txt = typeof part.content === 'string' ? part.content : textOf(part.content);
+          const re = /(?:agentId|with ID|Task ID):\s*([A-Za-z0-9_-]+)/g;
+          let m;
+          while ((m = re.exec(txt)) !== null) ids.add(m[1]);
+        }
+      });
+    }
+  } catch (_) { /* fail open: no reviewers known */ }
+  return ids;
+}
+
 let changedCode = false;
+const mainPaths = [];          // target paths of the main loop's own mutating tool_uses
+let firstEditIdx = -1;         // line index of the earliest main-loop change in the window
+const notes = [];              // { i, ids } of every finish notification in the window
 const changedPaths = [];       // non-scratchpad target paths of every mutating tool_use seen
 const agentIds = new Set();    // subagents whose own transcripts must be scanned
 let boundaryTs = NaN;          // ms epoch of the typed user turn that ends the window
@@ -323,11 +381,11 @@ for (let i = lines.length - 1; i >= 0; i--) {
   if (msg.type === 'assistant' && Array.isArray(content)) {
     for (const part of content) {
       if (!part || part.type !== 'tool_use') continue;
-      if (projectMutation(part, changedPaths)) {
-        changedCode = true;
+      if (projectMutation(part, mainPaths)) {
+        firstEditIdx = i;
       } else if (part.name === 'Agent' && part.input
           && part.input.subagent_type === 'codex:codex-rescue') {
-        changedCode = true; // Codex writes via Bash — invisible to tool scanning
+        firstEditIdx = i; // Codex writes via Bash — invisible to tool scanning
       } else if (part.name === 'SendMessage' && part.input
           && typeof part.input.to === 'string') {
         agentIds.add(part.input.to);
@@ -340,6 +398,11 @@ for (let i = lines.length - 1; i >= 0; i--) {
     const text = textOf(content);
     if (text.indexOf('<task-notification>') !== -1) {
       notifiedAgentIds(tp, text).forEach(function (id) { agentIds.add(id); }); // not Bash tasks
+      const found = [];
+      const re = /<task-id>([^<]+)<\/task-id>/g;
+      let m;
+      while ((m = re.exec(text)) !== null) found.push(m[1].trim());
+      notes.push({ i: i, ids: found });
       continue;
     }
     // A genuine typed user turn ends the lookback at the current turn boundary.
@@ -347,6 +410,18 @@ for (let i = lines.length - 1; i >= 0; i--) {
     if (isPrompt(msg)) { boundaryTs = Date.parse(msg.timestamp); break; }
   }
 }
+
+// Review pass (see the header). The main loop's edits count unless every one of them comes after
+// a reviewer's finish notification in this window; a reviewer's own writes never count.
+const reviewers = firstEditIdx !== -1 || agentIds.size ? reviewerIds(lines) : new Set();
+const reviewNoteIdx = notes.reduce(function (min, n) {
+  return n.ids.some(function (id) { return reviewers.has(id); }) && (min === -1 || n.i < min) ? n.i : min;
+}, -1);
+if (firstEditIdx !== -1 && !(reviewNoteIdx !== -1 && reviewNoteIdx < firstEditIdx)) {
+  changedCode = true;
+  changedPaths.push(...mainPaths);
+}
+reviewers.forEach(function (id) { agentIds.delete(id); });
 
 // Subagent edits live in their own files. Skip when the window is unreliable
 // (blind spot) — without a boundary we'd count stale edits from earlier turns.
@@ -367,7 +442,8 @@ const pending = pendingAgents(tp);
 if (pending.length) {
   // Blind spot -> no reliable boundary: don't record the agents (a null `since` would replay
   // their whole history, including edits from earlier turns). Still defer.
-  writeDeferred(tp, changedCode, sensitive, blindSpot ? [] : pending, boundaryTs, changedPaths);
+  const watch = pending.filter(function (id) { return !reviewers.has(id); });
+  writeDeferred(tp, changedCode, sensitive, blindSpot ? [] : watch, boundaryTs, changedPaths);
   stop();
 }
 const deferred = readDeferred(tp);
@@ -379,6 +455,7 @@ if (deferred) {
   deferredChanged = deferred.changed !== false;
   Object.keys(agents).forEach(function (id) {
     const since = typeof agents[id] === 'number' ? agents[id] : NaN;
+    if (reviewers.has(id)) return;
     if (SAFE_AGENT_ID.test(id) && scanSubagent(tp, id, since, filePaths)) deferredChanged = true;
   });
   deferredSensitive = !!deferred.sensitive || filePaths.some(function (p) { return SENSITIVE_PATH.test(p); });

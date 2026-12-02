@@ -6,8 +6,9 @@
  *
  * "Changed code" means a mutating tool_use (Edit / Write / MultiEdit / NotebookEdit) with at
  * least one target path outside Claude's per-session scratchpad
- * (<tmp>/claude/<project>/<session uuid>/scratchpad/...): scratchpad files are throwaway
- * (explainer pages, probes), so a scratchpad-only write is not a code change.
+ * (<tmp>/claude/<project>/<session uuid>/scratchpad/...). Scratchpad files and loose files in an
+ * OS temp folder (directly in it, or under its `claude/` subfolder) are throwaway (explainer
+ * pages, probes, helper scripts), so a write that only goes there is not a code change.
  *
  * Subagent turns are NOT in the main transcript. They live in
  *   <dir of transcript_path>/<transcript basename without .jsonl>/subagents/agent-<agentId>.jsonl
@@ -20,6 +21,10 @@ const path = require('path');
 const MUTATING_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 // Claude's per-session scratchpad (<tmp>/claude/<project>/<session uuid>/scratchpad/...).
 const SCRATCHPAD = /\/claude\/[^/]+\/[0-9a-f-]{36}\/scratchpad\//i;
+// A throwaway file in an OS temp folder: directly in the folder, or under its `claude/` subfolder
+// (Windows per-user and system temp, POSIX /tmp, the macOS per-user temp). A deeper path is not
+// matched: a test repository can live in a temp subfolder and its edits are real.
+const OS_TEMP = /((^|\/)(AppData\/Local\/Temp|Windows\/Temp)|^\/(tmp|var\/tmp|private\/tmp)|\/var\/folders\/[^/]+\/[^/]+\/T)\/(claude\/.*|[^/]+)$/i;
 // Agent ids end up in a file name: accept only plain id characters (no path separators).
 const SAFE_AGENT_ID = /^[A-Za-z0-9_.-]+$/;
 
@@ -47,8 +52,9 @@ function isPrompt(rec) {
   return !!rec && rec.type === 'user' && !rec.isMeta && isTypedTurn(rec.message && rec.message.content);
 }
 
-// A mutating tool_use that touches at least one file outside the scratchpad (a call with no
-// path counts). Pushes its non-scratchpad target paths (file_path / notebook_path, `\` → `/`).
+// A mutating tool_use that touches at least one file that is not throwaway (see the header; a
+// call with no path counts). Pushes those target paths (file_path / notebook_path,
+// `\` → `/`).
 function projectMutation(part, paths) {
   if (!part || part.type !== 'tool_use' || !MUTATING_TOOLS.has(part.name)) return false;
   const inp = part.input || {};
@@ -57,7 +63,7 @@ function projectMutation(part, paths) {
     if (typeof p !== 'string' || !p) return;
     any = true;
     p = p.replace(/\\/g, '/');
-    if (!SCRATCHPAD.test(p)) { kept = true; paths.push(p); }
+    if (!SCRATCHPAD.test(p) && !OS_TEMP.test(p)) { kept = true; paths.push(p); }
   });
   return !any || kept;
 }

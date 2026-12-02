@@ -414,6 +414,67 @@ test('(t) edit before an isMeta skill body still counts -> block', function () {
   expectBlock(run(fixture([typed('fix', 0), EDIT(1), metaText('Review target: run /simplify', 2)])));
 });
 
+// --- review pass: the reviewers the hook asked for, and the fixes that follow them ---
+const BRIEF = 'Review the uncommitted working-tree changes for correctness bugs. Read-only: change no files. Report the findings.';
+function launchReviewer(agentId, t) {
+  return [
+    { type: 'assistant', timestamp: ts(t), message: { role: 'assistant', content: [{ type: 'tool_use', id: 'tu_rv_' + agentId, name: 'Agent', input: { subagent_type: 'general-purpose', prompt: BRIEF } }] } },
+    { type: 'user', timestamp: ts(t + 1), toolUseResult: { agentId: agentId, status: 'async_launched' },
+      message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'tu_rv_' + agentId, content: 'Async agent launched successfully. agentId: ' + agentId }] } }
+  ];
+}
+// A finished pass up to the launch: task, edit, the hook's ask, one reviewer started.
+function askedAndLaunched(agentId) {
+  return [typed('fix it', 0), EDIT(1), metaText('Stop hook feedback:\n' + REASON, 2)].concat(launchReviewer(agentId, 3));
+}
+
+test('(u1) a Write to a loose file in the OS temp folder is not a code change -> silent', function () {
+  ['C:\\Users\\x\\AppData\\Local\\Temp\\probe.js', '/tmp/probe.py', 'C:\\Users\\x\\AppData\\Local\\Temp\\claude\\a\\b\\patch.py'].forEach(function (p) {
+    expectSilent(run(fixture([typed('check', 0), tool('Write', { file_path: p }, 1)])));
+  });
+  // A repository that lives in a temp subfolder still counts.
+  expectBlock(run(fixture([typed('fix', 0), tool('Edit', { file_path: 'C:\\Users\\x\\AppData\\Local\\Temp\\proj\\src\\a.js' }, 1)])));
+});
+
+test('(u2) a reviewer the hook asked for wrote a file itself -> never counts', function () {
+  const recs = askedAndLaunched('rv1').concat([typed('one question', 10), READ(11), notification('rv1', 20)]);
+  expectSilent(run(fixture(recs, { rv1: [tool('Write', { file_path: '/app/src/helper.js' }, 15)] })));
+});
+
+test('(u3) main-loop edits after the reviewer finished are the fixes of that pass -> silent', function () {
+  const recs = askedAndLaunched('rv1').concat([typed('one question', 10), READ(11), notification('rv1', 20), EDIT(21), EDIT(22)]);
+  expectSilent(run(fixture(recs, { rv1: [READ(15)] })));
+});
+
+test('(u4) an edit before the reviewer finished is new work -> block', function () {
+  const recs = askedAndLaunched('rv1').concat([typed('new task', 10), EDIT(11), notification('rv1', 20), EDIT(21)]);
+  expectBlock(run(fixture(recs, { rv1: [READ(15)] })));
+});
+
+test('(u5) Codex reviewer started by Bash in the background: fixes after its notification -> silent', function () {
+  const recs = [typed('fix it', 0), EDIT(1), metaText('Stop hook feedback:\n' + REASON, 2),
+    tool('Bash', { command: 'node "C:/x/scripts/codex-companion.mjs" review --scope working-tree', run_in_background: true }, 3),
+    { type: 'user', timestamp: ts(4), message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'tu_3', content: 'Command running in background with ID: bx1. Output is being written to: ...' }] } },
+    typed('one question', 10), notification('bx1', 20), EDIT(21)];
+  expectSilent(run(fixture(recs)));
+});
+
+test('(u6) a notification from another agent does not make later edits review fixes -> block', function () {
+  const recs = askedAndLaunched('rv1').concat([typed('new task', 10), notification('other1', 20), EDIT(21)]);
+  expectBlock(run(fixture(recs, { rv1: [READ(15)], other1: [READ(15)] })));
+});
+
+test('(u7) fixes while a second reviewer still runs are not deferred as a code change', function () {
+  const first = askedAndLaunched('rv1').concat(launchReviewer('rv2', 5));
+  const tp = fixture(first.concat([typed('one question', 10), notification('rv1', 20), EDIT(21)]),
+    { rv1: [READ(15)], rv2: [READ(15)] }, { rv2: {} });
+  expectSilent(run(tp));
+  assert.strictEqual(JSON.parse(fs.readFileSync(deferredFile(tp), 'utf8')).changed, false);
+  setMeta(tp, 'rv2', { finished: true });
+  rewrite(tp, first.concat([typed('one question', 10), notification('rv1', 20), EDIT(21), notification('rv2', 30), EDIT(31)]));
+  expectSilent(run(tp));
+});
+
 let failed = 0;
 cases.forEach(function (c) {
   try { c[1](); console.log('ok   ' + c[0]); } catch (e) { failed++; console.log('FAIL ' + c[0] + '\n     ' + e.message); }
