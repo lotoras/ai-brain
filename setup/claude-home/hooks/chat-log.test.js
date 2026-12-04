@@ -369,6 +369,20 @@ test('19 scratchpad Write + repo Edit -> block written, Files lists only the rep
   assert.ok(!s.includes('scratchpad') && !s.includes('page.html'), 'scratchpad leaked');
 });
 
+test('20 edits made through Bash only (main loop + subagent) -> block written with the files', function () {
+  const h = fakeHome(), cwd = repoWithCommit();
+  const bash = function (file, t) {
+    return [tool('Bash', { command: 'python fix.py' }, t), {
+      type: 'user', timestamp: ts(t + 1), toolUseResult: { stdout: '', bashEditDiff: { files: [{ filePath: path.join(cwd, 'src', file), hunks: [] }], moreFiles: 0 } },
+      message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'tu_' + t, content: '' }] }
+    }];
+  };
+  const tp = fixture([typed('fix it', 0, 'uuid-20')].concat(bash('a.js', 1), [agentResult('abc123', 10), text('done', 11)]), { abc123: bash('b.js', 5) });
+  run(h, tp, cwd);
+  const s = readSession(h, cwd, 0);
+  assert.ok(s.includes('src/a.js') && s.includes('src/b.js'), s);
+});
+
 let pass = 0, fail = 0;
 cases.forEach(function (c) {
   try { c[1](); pass++; console.log('ok   ' + c[0]); }

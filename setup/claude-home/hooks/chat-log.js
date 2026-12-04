@@ -17,7 +17,7 @@
  *
  * Turn window: back to the last non-meta typed user record (Stop-hook feedback and
  * skill bodies are isMeta, task notifications are not prompts). Changed = a mutating
- * tool_use in the window, a codex:codex-rescue Agent, or a linked subagent (Agent
+ * tool_use or a file-changing shell command in the window, a codex:codex-rescue Agent, or a linked subagent (Agent
  * tool_result agentId, <task-id> notification, SendMessage) with a mutating tool_use
  * at/after the prompt. Read-only turns write nothing. Helpers: ./lib/transcript.js.
  * Writes under Claude's session scratchpad don't count as changes and never reach Files.
@@ -46,7 +46,7 @@ const { execFileSync, spawn } = require('child_process');
 process.on('uncaughtException', function () { process.exit(0); });
 
 const {
-  SAFE_AGENT_ID, textOf, isPrompt, projectMutation,
+  SAFE_AGENT_ID, textOf, isPrompt, projectMutation, collectShellDiff, shellMutation,
   notifiedAgentIds, scanSubagent
 } = require(path.join(__dirname, 'lib', 'transcript.js'));
 
@@ -181,6 +181,8 @@ let changed = false;
 let result = '';
 const changedPaths = [];
 const agentIds = new Set();
+const shellDiffs = {};
+windowRecs.forEach(function (rec) { collectShellDiff(rec, shellDiffs); });
 for (const rec of windowRecs) {
   const content = rec.message && rec.message.content;
   if (rec.toolUseResult && typeof rec.toolUseResult.agentId === 'string') agentIds.add(rec.toolUseResult.agentId);
@@ -193,10 +195,10 @@ for (const rec of windowRecs) {
     if (!part) continue;
     if (part.type === 'text' && typeof part.text === 'string' && part.text.trim()) result = part.text.trim();
     if (part.type !== 'tool_use') continue;
-    if (projectMutation(part, changedPaths)) {
+    if (projectMutation(part, changedPaths) || shellMutation(part, rec, shellDiffs, changedPaths)) {
       changed = true;
     } else if (part.name === 'Agent' && part.input && part.input.subagent_type === 'codex:codex-rescue') {
-      changed = true; // Codex writes via Bash — invisible to tool scanning
+      changed = true; // Codex writes in its own process — invisible to tool scanning
     } else if (part.name === 'SendMessage' && part.input && typeof part.input.to === 'string') {
       agentIds.add(part.input.to);
     }

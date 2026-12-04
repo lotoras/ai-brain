@@ -475,6 +475,104 @@ test('(u7) fixes while a second reviewer still runs are not deferred as a code c
   expectSilent(run(tp));
 });
 
+// --- edits made through the shell (Bash / PowerShell) ---
+// A shell call plus its result. "diff" = Claude Code's own record of the files the command changed.
+function shell(command, t, diff, opt) {
+  const o = opt || {};
+  const use = tool(o.tool || 'Bash', { command: command }, t);
+  if (o.cwd) use.cwd = o.cwd;
+  return [use, {
+    type: 'user', timestamp: ts(t + 1), toolUseResult: diff ? { stdout: '', bashEditDiff: diff } : { stdout: '' },
+    message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'tu_' + t, content: '' }] }
+  }];
+}
+function diffOf(paths, extra) {
+  return Object.assign({ files: paths.map(function (p) { return { filePath: p, hunks: [] }; }), moreFiles: 0 }, extra || {});
+}
+function shellCase(command, diff, opt) { return fixture([typed('go', 0)].concat(shell(command, 1, diff, opt))); }
+// A real repository with src/a.js (modified now, so after every fixture timestamp) and an ignored out/.
+function repo() {
+  const d = fs.mkdtempSync(path.join(ROOT, 'repo-'));
+  spawnSync('git', ['init', '-q'], { cwd: d });
+  fs.mkdirSync(path.join(d, 'src')); fs.mkdirSync(path.join(d, 'out'));
+  fs.writeFileSync(path.join(d, '.gitignore'), 'out/\n');
+  fs.writeFileSync(path.join(d, 'src', 'a.js'), 'x\n');
+  fs.writeFileSync(path.join(d, 'out', 'log.txt'), 'x\n');
+  return d;
+}
+
+test('(v1) Bash command that changed a project file -> block; capped list: changedFiles counts too', function () {
+  expectBlock(run(shellCase("python - <<'E'\nE", diffOf(['C:\\app\\src\\foo.js']))));
+  const many = ['1', '2', '3', '4', '5', '6'].map(function (x) { return 'C:\\app\\src\\' + x + '.js'; });
+  const reason = expectBlock(run(shellCase('python fix.py', diffOf(many.slice(0, 5), { moreFiles: 1, changedFiles: many }))));
+  assert.ok(reason.includes('6 files changed'), reason);
+});
+
+test('(v2) Bash change on a sensitive path -> adversarial', function () {
+  assert.ok(expectBlock(run(shellCase('sed -i s/a/b/ x.php', diffOf(['C:\\app\\database\\migrations\\x.php'])))).includes('adversarial-review --scope working-tree'));
+});
+
+test('(v3) read-only command, commit, throwaway file -> silent', function () {
+  expectSilent(run(shellCase('git status', diffOf([]))));
+  expectSilent(run(shellCase('git add -A && git commit -q -m "fix" && git push', null)));
+  expectSilent(run(shellCase('cat > /tmp/q.sql <<E\nE', diffOf(['C:\\Users\\x\\AppData\\Local\\Temp\\q.sql']))));
+});
+
+test('(v4) git moved the files (pull, merge, checkout) -> silent; an edit in the same command -> block', function () {
+  const d = diffOf(['C:\\app\\src\\foo.js']);
+  ['git pull --ff-only -q', 'git merge -q origin/main 2>&1 | tail -3', 'git checkout -- src/foo.js'].forEach(function (c) { expectSilent(run(shellCase(c, d))); });
+  expectBlock(run(shellCase('git checkout -q main && sed -i s/a/b/ src/foo.js', d)));
+});
+
+test('(v5) shared diff (a parallel chat edits too): only a file the command names counts', function () {
+  const d = diffOf(['C:\\app\\src\\foo.js'], { shared: true });
+  expectSilent(run(shellCase('vendor/bin/pest > /tmp/log.txt', d)));
+  expectBlock(run(shellCase('sed -i s/a/b/ src/foo.js', d)));
+});
+
+test('(v6) subagent edit through Bash -> block; before the boundary -> silent', function () {
+  const d = diffOf(['/app/src/foo.js']);
+  const recs = [typed('delegate', 0), tool('Agent', { subagent_type: 'general-purpose', prompt: 'x' }, 1), agentResult('abc123', 10)];
+  expectBlock(run(fixture(recs, { abc123: shell('python fix.py', 5, d) })));
+  expectSilent(run(fixture([typed('old', -100)].concat(recs), { abc123: shell('python fix.py', -50, d) })));
+});
+
+test('(v7) no diff recorded (other checkout, PowerShell, background): a named file written since -> block', function () {
+  const d = repo(), fwd = d.replace(/\\/g, '/');
+  expectBlock(run(shellCase('cd "' + fwd + '" && sed -i s/a/b/ src/a.js', null, { cwd: ROOT })));
+  expectBlock(run(shellCase("cd '" + fwd + "/src'; python - <<'E'\np='a.js'\nopen(p,'w').write(s)\nE", null, { cwd: ROOT })));
+  expectBlock(run(shellCase('Set-Content -Path src\\a.js -Value x', null, { cwd: d, tool: 'PowerShell' })));
+  if (process.platform === 'win32') {
+    const msys = fwd.replace(/^([A-Za-z]):/, function (_, c) { return '/' + c.toLowerCase(); });
+    expectBlock(run(shellCase('cd ' + msys + ' && sed -i s/a/b/ src/a.js', null, { cwd: ROOT })));
+  }
+});
+
+test('(v8) no diff recorded: read-only, older, ignored and non-repository files -> silent', function () {
+  const d = repo();
+  expectSilent(run(shellCase('cat src/a.js', null, { cwd: d })));
+  expectSilent(run(shellCase('npm test > out/log.txt', null, { cwd: d })));
+  const loose = fs.mkdtempSync(path.join(ROOT, 'loose-'));
+  fs.writeFileSync(path.join(loose, 'b.js'), 'x');
+  expectSilent(run(shellCase('echo x > b.js', null, { cwd: loose })));
+  const old = new Date(T0 - 3600 * 1000);
+  fs.utimesSync(path.join(d, 'src', 'a.js'), old, old);
+  expectSilent(run(shellCase('cp src/a.js /tmp/a.js', null, { cwd: d })));
+});
+
+test('(v9) Bash fixes after the reviewer finished -> silent; a Bash edit before that -> block', function () {
+  const d = diffOf(['/app/src/foo.js']);
+  const start = askedAndLaunched('rv1').concat([typed('next', 10)]);
+  expectSilent(run(fixture(start.concat([notification('rv1', 20)], shell('python fix.py', 21, d)), { rv1: [READ(15)] })));
+  expectBlock(run(fixture(start.concat(shell('python fix.py', 11, d), [notification('rv1', 20)]), { rv1: [READ(15)] })));
+});
+
+test('(v10) a command that cannot write is not the author of a recorded change (parallel chat, not marked shared) -> silent', function () {
+  const d = diffOf(['/app/src/foo.js']);
+  ['gh pr view 648 --json title', 'grep -n x app/a.php | head; git log -3', 'ls; plink.exe -batch host true 2>/tmp/e'].forEach(function (c) { expectSilent(run(shellCase(c, d))); });
+  ['python -I /tmp/fix.py', '"C:/php/php.exe" artisan make:model X', './node_modules/.bin/eslint --fix .', 'bash tools/gen.sh'].forEach(function (c) { expectBlock(run(shellCase(c, d))); });
+});
+
 let failed = 0;
 cases.forEach(function (c) {
   try { c[1](); console.log('ok   ' + c[0]); } catch (e) { failed++; console.log('FAIL ' + c[0] + '\n     ' + e.message); }

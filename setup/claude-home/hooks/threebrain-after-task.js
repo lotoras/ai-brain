@@ -4,7 +4,8 @@
  * threebrain-after-task.js — Claude Code "Stop" hook.
  *
  * Fires only when this task is confirmed to have changed code — i.e. an
- * Edit/Write/MultiEdit/NotebookEdit tool_use is found since the last typed user
+ * Edit/Write/MultiEdit/NotebookEdit tool_use, or a Bash/PowerShell command that changed project
+ * files (shellMutation() in lib/transcript.js), is found since the last typed user
  * turn (scratchpad-only writes don't count) — to ask whether to run a threebrain pass over the changes
  * (Review + Simplify / Review / Simplify / No) before it finishes. The same dialog holds three
  * follow-up questions: who reviews (Both / Codex / Claude) and the thinking level of each reviewer.
@@ -38,7 +39,7 @@
  * is >= the boundary typed turn's timestamp (all records if there is no boundary
  * timestamp), so an agent resumed this turn doesn't drag in its older edits.
  * Separately, an assistant `Agent` tool_use with subagent_type "codex:codex-rescue"
- * counts as changed code: Codex writes through Bash, which tool scanning can't see.
+ * counts as changed code: Codex writes in its own process, which tool scanning can't see.
  *
  * Pending background agents: while any subagent is still running the hook stays silent,
  * so it doesn't ask between pipeline phases. "Running" comes from the subagent meta files, not
@@ -93,7 +94,7 @@ process.on('uncaughtException', function () { process.exit(0); });
 
 // Shared transcript helpers (required after the handler, so a missing lib fails open).
 const {
-  SAFE_AGENT_ID, textOf, isPrompt, projectMutation,
+  SAFE_AGENT_ID, textOf, isPrompt, projectMutation, collectShellDiff, shellMutation,
   subagentPath, notifiedAgentIds, scanSubagent
 } = require(path.join(__dirname, 'lib', 'transcript.js'));
 
@@ -288,7 +289,7 @@ try { input = JSON.parse(raw || '{}'); } catch (_) { input = {}; }
 // Guard 1: never re-fire while already continuing from a Stop hook.
 if (input && input.stop_hook_active) stop();
 
-// Allow-list: only fire on a confirmed edit-tool change. If we can't read the
+// Allow-list: only fire on a confirmed change. If we can't read the
 // transcript (no path, or missing/unreadable file), we can't confirm one -> silent.
 const tp = input && input.transcript_path;
 if (!tp) stop();
@@ -350,6 +351,8 @@ function reviewerIds(all) {
 let changedCode = false;
 const mainPaths = [];          // target paths of the main loop's own mutating tool_uses
 let firstEditIdx = -1;         // line index of the earliest main-loop change in the window
+const shellDiffs = {};         // tool_use id -> bashEditDiff of its result
+const shells = [];             // { i, part, msg } of every other tool_use, judged after the walk
 const notes = [];              // { i, ids } of every finish notification in the window
 const changedPaths = [];       // non-scratchpad target paths of every mutating tool_use seen
 const agentIds = new Set();    // subagents whose own transcripts must be scanned
@@ -373,6 +376,8 @@ for (let i = lines.length - 1; i >= 0; i--) {
   // user turn -> we already asked, don't ask again.
   if (isHookReason(content)) { clearDeferred(tp); stop(); }
 
+  collectShellDiff(msg, shellDiffs);
+
   // Agent tool_result: the user record carries the spawned agent's id.
   const tur = msg && msg.toolUseResult;
   if (tur && typeof tur.agentId === 'string') agentIds.add(tur.agentId);
@@ -385,10 +390,12 @@ for (let i = lines.length - 1; i >= 0; i--) {
         firstEditIdx = i;
       } else if (part.name === 'Agent' && part.input
           && part.input.subagent_type === 'codex:codex-rescue') {
-        firstEditIdx = i; // Codex writes via Bash — invisible to tool scanning
+        firstEditIdx = i; // Codex writes in its own process — invisible to tool scanning
       } else if (part.name === 'SendMessage' && part.input
           && typeof part.input.to === 'string') {
         agentIds.add(part.input.to);
+      } else {
+        shells.push({ i: i, part: part, msg: msg });
       }
     }
   }
@@ -410,6 +417,11 @@ for (let i = lines.length - 1; i >= 0; i--) {
     if (isPrompt(msg)) { boundaryTs = Date.parse(msg.timestamp); break; }
   }
 }
+
+// Shell edits, after the walk: a guard that stops early must not pay for the file checks.
+shells.forEach(function (s) {
+  if (shellMutation(s.part, s.msg, shellDiffs, mainPaths) && (firstEditIdx === -1 || s.i < firstEditIdx)) firstEditIdx = s.i;
+});
 
 // Review pass (see the header). The main loop's edits count unless every one of them comes after
 // a reviewer's finish notification in this window; a reviewer's own writes never count.
