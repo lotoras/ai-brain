@@ -1,6 +1,6 @@
 ---
 name: site-style
-description: Set the base styling for a new website or web project, or turn a vague design wish into one ready-to-paste prompt, for claude.ai/design or the local claude-designs toolkit — briefly interviewing about color, style direction and fonts, deriving a hex palette plus a Google Fonts pairing, and overriding the generic AI look (too many sections, a title on everything, icon-and-text lists). Foundation mode writes a DESIGN.md file; prompt mode outputs one prompt block. Use when the user asks for "base styling", "site style", a "styling foundation for a new website / web project", "DESIGN.md", a "design system starter", a "design prompt", "prompt for claude design", "claude.ai/design", "make me a prompt to design X", or describes something they want designed without saying how it should look.
+description: Set the base styling for a new website or web project, or turn a vague design wish into one ready-to-paste prompt, for claude.ai/design or the local claude-designs toolkit — briefly interviewing about color, style direction and fonts, deriving a hex palette plus a Google Fonts pairing, and overriding the generic AI look (too many sections, a title on everything, icon-and-text lists, hype copy, fake status badges, purple gradients). Foundation mode writes a DESIGN.md file; prompt mode outputs one prompt block. Use when the user asks for "base styling", "site style", a "styling foundation for a new website / web project", "DESIGN.md", a "design system starter", a "design prompt", "prompt for claude design", "claude.ai/design", "make me a prompt to design X", or describes something they want designed without saying how it should look.
 argument-hint: [what you want styled or designed — e.g. base styling for my studio site, or a landing page for my bakery]
 ---
 
@@ -10,7 +10,7 @@ The output is always written in English, even if the user typed in German or any
 
 Colocated files, relative to this skill's base directory:
 
-- `references/anti-defaults.md` — the banned patterns with their replacements, the numeric caps, the foundation defaults and the six style directions.
+- `references/anti-defaults.md` — the test every visible choice must pass, the generated-look patterns and copy tells with their replacements, the numeric caps, the foundation defaults and the six style directions.
 - `templates/DESIGN.md` — the foundation file skeleton.
 
 ## Step 0 — Read what's already given, pick the mode
@@ -86,14 +86,14 @@ Mood → palette mapping. These rows are starting points to vary from, not value
 - **Warm/friendly** — a warm light background with a visible tint rather than cream (a pale blush around `#F6EBE8` or a light sage around `#EDF0E8`), an earthy primary that fits the subject (an ochre, plum, deep teal or brick around `#A5432F`), dark warm text, one muted cool accent.
 - **Trustworthy/corporate** — white or cool off-white background, a deep blue-leaning primary around `#12305C`, cool grays, one bright accent around `#2F80ED`.
 - **Premium/minimal** — a deep neutral around `#0E0E10` or a pale stone around `#F2EFE9` for the background, one restrained accent around `#C8A96A`.
-- **Playful/energetic** — white background, a saturated primary around `#6C4CF1` or `#FF5A3C` (pick the hue from the subject, not from this row), complementary accent.
-- **Natural/sustainable** — oat background, deep green primary around `#1F5C43`, amber accent.
+- **Playful/energetic** — white background, a saturated primary around `#FF5A3C` or `#00A87E` (pick the hue from the subject, not from this row), complementary accent.
+- **Natural/sustainable** — a pale stone or green-grey background around `#EEF0EA`, deep green primary around `#1F5C43`, amber accent.
 - **Techy/precise** — dark or very light cool background, a clear signal primary around `#5B8CFF`.
-- **Calm/wellness** — warm off-white background, dusty low-saturation primary around `#8FA6A0`.
+- **Calm/wellness** — a pale mist or blue-grey background around `#EEF2F3`, dusty low-saturation primary around `#8FA6A0`.
 
 In foundation mode, the colour trait of the chosen style direction in `references/anti-defaults.md` takes precedence over these rows.
 
-Convergence trap: cream + terracotta + serif, near-black + acid accent, Space Grotesk, and Inter everywhere are the recognisable defaults. Do not land on any of them unless the user asked for it, and do not escape one by swapping in another — derive from the subject instead.
+Convergence trap: an indigo or violet primary (`#6366f1`, `#8b5cf6`) with a purple-to-blue gradient, near-black + acid accent, Space Grotesk, and Inter everywhere are the recognisable defaults. So is the "tasteful" counter-default: cream or oatmeal paper (`#FBF9F5`), an editorial serif (Fraunces, Playfair Display, Cormorant) beside JetBrains Mono, and a terracotta, clay or sage accent; the combination is the trap, not one of these colours chosen alone for the subject. Do not land on any of them unless the user asked for it, and do not escape one by swapping in another — derive from the subject and the medium instead.
 
 ## Step 3 — Derive typography
 
@@ -101,12 +101,14 @@ One heading face + one body face — never two display faces. Use real Google Fo
 
 Mapping (pick by dominant mood; if two moods are picked, favor the one with the stronger typographic signal). Each row lists options, not a fixed pair: choose the heading and the body for this subject, and do not reuse the same pair by habit:
 
-- **Warm** → headings Fraunces, Young Serif or Bricolage Grotesque / body Source Sans 3, Nunito Sans or Figtree.
+- **Warm** → headings Young Serif, Bricolage Grotesque or Fraunces / body Source Sans 3, Nunito Sans or Figtree.
 - **Corporate** → headings Inter Tight, IBM Plex Sans or Public Sans / body IBM Plex Sans, Public Sans or Source Sans 3.
-- **Premium/editorial** → headings Playfair Display, Cormorant Garamond or Newsreader / body Lato, Work Sans or Karla.
+- **Premium/editorial** → headings Newsreader, Playfair Display or Cormorant Garamond / body Lato, Work Sans or Karla.
 - **Playful** → headings Poppins, Outfit or Bricolage Grotesque / body Nunito Sans, DM Sans or Figtree.
-- **Techy** → headings Sora, IBM Plex Sans or Chivo / body Manrope, IBM Plex Sans or Atkinson Hyperlegible (+ JetBrains Mono for code/data contexts).
+- **Techy** → headings Sora, IBM Plex Sans or Chivo / body Manrope, IBM Plex Sans or Atkinson Hyperlegible (+ JetBrains Mono or IBM Plex Mono only for real code or data).
 - **Natural/calm** → headings Lora or DM Serif Display / body DM Sans, Mulish or Work Sans.
+
+Fraunces, Playfair Display and Cormorant Garamond come last in their rows because they belong to the convergence trap above. Pick one only when the user names it or the subject is genuinely editorial, and then keep the rest of that trap out.
 
 In foundation mode, the type trait of the chosen style direction in `references/anti-defaults.md` takes precedence; pick the closest row above for concrete faces. When the direction calls for a single family (Swiss-minimal), use the same face for headings and body in two weights. Take scale ratio, body size and line-height from the foundation defaults in the same file.
 
@@ -143,10 +145,11 @@ Read `references/anti-defaults.md` first. Then output exactly two parts, in this
      muted #XXXXXX — <where used>
    Typography: Headings <Font> <weights>; Body <Font> <weights>; fallback <stack>
    Layout & imagery: <sections, density, photo/illustration/icon style>
+   Copy: <voice in 3–5 words>; literal words about the visitor's task — no hype verbs, nothing about the stack or the brief, no emoji, no badge on a state that never changes, no parts joined with · dots
    Avoid: <3 anti-patterns from references/anti-defaults.md, each written as "no X — instead Y">
    ```
 
-   For the `Avoid:` line, default to the three priority overrides; swap one for a secondary tell only when that tell is the likelier failure for this artifact. Never list a ban without its replacement. Phrase the first override with its number, e.g. "no more than 5 sections or 3 items per group — instead cut one".
+   For the `Copy:` line, fill only the voice; keep the rest of the line as written. For the `Avoid:` line, default to the three priority overrides; swap one for a secondary or copy tell only when that tell is the likelier failure for this artifact (for a web app or dashboard, usually fake status badges or too many panels). Never list a ban without its replacement. Phrase the first override with its number, e.g. "no more than 5 sections or 3 items per group — instead cut one".
 
 No commentary of any kind after the code block — the block is the last thing you output.
 
@@ -159,9 +162,9 @@ No commentary of any kind after the code block — the block is the last thing y
    - Keep the eight sections exactly once each, in the template's order: Overview, Colors, Typography, Layout, Elevation & Depth, Shapes, Components, Do's and Don'ts. Add no other sections.
    - Set the Layout limits from the numeric caps, in the column matching the Content volume answer (Medium when it wasn't asked).
    - Take shape, layout and elevation values from the chosen style direction's traits; fall back to the foundation defaults for anything the direction leaves open.
-   - Keep the three priority-override rows in Do's and Don'ts as they are, and fill the three open rows with the secondary tells most likely for this site, each with its replacement.
+   - Keep the three priority-override rows in Do's and Don'ts as they are, and fill the three open rows with the secondary or copy tells most likely for this site, each with its replacement.
    - Fill the `motion` front-matter key (and the Motion line in Components): default `subtle`; `expressive` for Brutalist or Technical-mono direction, or a Playful mood; `none` only if the user asks for no motion.
-   - The file obeys its own rules: no eyebrow labels, no icon or emoji bullets, short sections.
+   - The file obeys its own rules: no eyebrow labels, no icon or emoji bullets, no hype words, short sections.
 4. Output exactly three parts in chat, in this order, and nothing else:
    1. The palette preview, same ≤10-line format as prompt mode.
    2. The path of the written file.

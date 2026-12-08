@@ -58,6 +58,10 @@ motion: "<none | subtle | expressive>"
 
 The direction is <style direction>: <3–5 adjectives>. <One sentence on what makes this site look like itself and not like a template.>
 
+Copy is <voice in 3–5 words>. It names the visitor's task in literal words, never the stack, the brief or the build. No hype verbs, no emoji, no parts joined with middle dots, no caption that repeats what is already visible.
+
+Every motion, gradient, border, badge and label must orient the visitor, show a real state or lead to the next action; anything else is cut.
+
 This file is the base styling. Where a request conflicts with it, this file wins unless the request says otherwise.
 
 ## Colors
@@ -126,6 +130,8 @@ Cards: <the single card style, and the only content it is used for; or "no cards
 
 Lists: plain text rows, a table or a definition list, with no markers.
 
+Badges: <the exceptional states that get one, e.g. Sold out or Error; or "none">. Never on a state that never changes; animated only while a process runs.
+
 Forms: <field border, focus state, label position>.
 
 Motion: <the one load sequence or one ambient hero/banner motion>. Everything else moves only in response to the user; scroll-driven motion counts as user-driven. The `motion` level in the front matter caps it: `none` is static only, `subtle` one effect with no loop faster than 6s, `expressive` one ambient effect plus scroll choreography.
@@ -135,8 +141,8 @@ Motion: <the one load sequence or one ambient hero/banner motion>. Everything el
 | Instead of | Do |
 |---|---|
 | Adding another section or a fourth item | Stay inside the limits in Layout and cut one |
-| A title on every block, or eyebrow + heading + subheading | A heading only where it aids navigation; at most one eyebrow per page, carrying real information |
+| A title on every block, or eyebrow + heading + subheading | A heading only where it aids navigation; at most one eyebrow per page, carrying real information; no monospace stamps |
 | An icon or dot beside each line, or a three-column icon grid | One or two features shown large with real content, a text-beside-media split, or a plain list with no markers |
-| <secondary tell most likely for this site> | <its replacement> |
-| <secondary tell> | <its replacement> |
-| <secondary tell> | <its replacement> |
+| <secondary or copy tell most likely for this site> | <its replacement> |
+| <secondary or copy tell> | <its replacement> |
+| <secondary or copy tell> | <its replacement> |

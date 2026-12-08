@@ -30,6 +30,9 @@ invent names, APIs, numbers or steps. If a fact is missing, leave it out.
    `<marker>` and point in the true direction. Show the real mechanism with real component names,
    not decoration.
 3. Page text follows the "How to talk to me" style from CLAUDE.md (about 80% of ASD-STE100).
+   No decoration: no emoji, eyebrow labels, badges, gradients, glows, or parts joined with `·`
+   dots. A caption says what the reader cannot see at a glance; it never repeats what the diagram
+   already shows.
 4. No self-review loop, no screenshots, no second draft.
 
 ## Open

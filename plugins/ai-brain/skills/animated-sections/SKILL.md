@@ -39,13 +39,15 @@ approval and cost gates; never generate paid video from here.
 ## Step 2 — Suggest exactly 3 candidates
 
 1. Filter by `references/fit-map.md` for the style direction, and by the Motion level.
+   Then rank by the motion test in `references/fit-map.md`, and never offer its "every direction"
+   row unless the user named that effect.
 2. Find candidates with the MCP tools: shadcn MCP (search / view across registries), Magic UI MCP,
    LottieFiles MCP (`schema_search` first to find the public-animation query; never hardcode it).
 3. MCP not connected? Fall back to the CLI (no key, no `components.json` needed):
    `npx -y shadcn@4.22.0 search @<ns> -q "<term>"` and `npx -y shadcn@4.22.0 view @<ns>/<item>`,
    or curl the registry item URL (patterns in `references/sources.md`).
 4. Ask **one AskUserQuestion round**: 3 options, each = effect name + source item (e.g. `@magicui/marquee`)
-   + why it fits the direction + weight/perf note (deps, JS size, WebGL or not).
+   + its job for the visitor and why it fits the direction + weight/perf note (deps, JS size, WebGL or not).
 
 MCP tools missing: the ai-brain setup script registers them; to do it by hand, use the commands in `references/sources.md`.
 
@@ -61,6 +63,8 @@ MCP tools missing: the ai-brain setup script registers them; to do it by hand, u
 
 ## Step 4 — Guardrails (checklist, every code route)
 
+- [ ] The motion passes the motion test in `references/fit-map.md`; nothing else on the page pulses,
+      glows or floats without a job.
 - [ ] At most one ambient (looping) motion per viewport; scroll-driven motion counts as user-driven.
 - [ ] Animate `transform`, `opacity` and `filter` only, and reserve the section height (no layout shift).
 - [ ] `prefers-reduced-motion: reduce` gives a static end state (no JS animation).
