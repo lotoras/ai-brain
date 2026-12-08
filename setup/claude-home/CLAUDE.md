@@ -65,7 +65,8 @@ substitute stock or searched assets. "Via ChatGPT" for images means the Codex ro
 same model), not ChatGPT in Chrome; the browser only on explicit ask or after Codex fails twice.
 Icons: dark on transparent unless a color is asked. Real things
 changing → video; typographic / geometric / UI → code. Verify UI with claude-in-chrome screenshots
-at 1440 and 390 + console.
+at 1440 and 390 + console. In UI text, never join parts with middle dots or bullets ("A · B"):
+write a sentence, put one part per line, use parentheses, or drop the part the text already says.
 
 ## Chat log (any project)
 The `chat-log` Stop hook logs every code-changing turn (prompt, result, files, repo @ commit) to
