@@ -5,6 +5,9 @@ Work in one main loop by default — every session model, Fable included: read, 
 checks and verify yourself, loading skills and tools on demand. For multi-step work, write
 `.claude/plans/<slug>.md` first (with acceptance criteria) and revise it as results come in.
 
+Test first: for code with automated tests, write the failing test first and watch it fail (use the
+`test-driven-development` skill). Config, docs and prompt files are exempt.
+
 Spawn only for a context reason, never to split by role (architect → coder → verifier). First ask:
 does the agent need this conversation's context?
 - **Yes** → do it in the main loop, or use a fork (`subagent_type: "fork"`: same model, shared

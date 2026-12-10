@@ -189,3 +189,7 @@ Made after Fable 5.2 came out (ai-brain plugin 0.14.0). They replace the Fable a
 - **"use fable" is retired:** removed from the global CLAUDE.md, `cc-enhance` (Step 1.6), `setup-agents` and the architect agents. Fable is selected as the session model.
 - **Spawn rule:** one question first — does the agent need this conversation's context? Yes → main loop or a fork (same model, shared cache). No, locate only → Haiku `Explore` that returns paths, not conclusions. No, independent parts → a Workflow of fresh workers. Must not see the work → black-box check.
 - **Worker model:** by default no `model` on a worker, so it runs on the session model: a cheaper model also makes mistakes on work that looks mechanical. This is a default, not a ban: a cheaper model is fine for a part judged simple and low-risk, and Haiku fits well for locating things. Agent frontmatter is `model: inherit`, so forks and session-model workers keep the session's model and effort.
+
+## Decisions (2026-12-10)
+
+- **Test first is a written rule** (ai-brain plugin 0.17.1): "for code with automated tests, write the failing test first and watch it fail" is in the global `CLAUDE.md`, in `workflow.md` step 3 and in the `setup-agents` workflow template. It does not depend on a skill trigger. Config, docs and prompt files are exempt. Rolled out to the `setup-agents` projects that have a test harness; planme is a standing exception to every rollout.
