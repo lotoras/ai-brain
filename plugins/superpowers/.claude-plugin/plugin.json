@@ -1,7 +1,7 @@
 {
   "name": "superpowers",
-  "description": "Core skills library for Claude Code: TDD, debugging, collaboration patterns, and proven techniques",
-  "version": "5.1.0-fork.7",
+  "description": "Trimmed fork of obra/superpowers: debugging, TDD, verification, code-review reception, worktrees and brainstorming; no session injection",
+  "version": "7.0.2-fork.1",
   "author": {
     "name": "Jesse Vincent",
     "email": "jesse@fsck.com"

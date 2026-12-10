@@ -82,7 +82,7 @@ async function gitInit(directory: string) {
 }
 ```
 
-**Note:** Use `console.error()` in tests (not logger - may not show)
+**Critical:** Use `console.error()` in tests (not logger - may not show)
 
 **Run and capture:**
 ```bash
@@ -101,7 +101,7 @@ If something appears during tests but you don't know which test:
 Use the bisection script `find-polluter.sh` in this directory:
 
 ```bash
-./find-polluter.sh '.git' 'src/**/*.test.ts'
+bash ./find-polluter.sh '.git' 'src/**/*.test.ts'
 ```
 
 Runs tests one-by-one, stops at first polluter. See script for usage.

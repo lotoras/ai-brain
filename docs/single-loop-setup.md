@@ -193,3 +193,8 @@ Made after Fable 5.2 came out (ai-brain plugin 0.14.0). They replace the Fable a
 ## Decisions (2026-12-10)
 
 - **Test first is a written rule** (ai-brain plugin 0.17.1): "for code with automated tests, write the failing test first and watch it fail" is in the global `CLAUDE.md`, in `workflow.md` step 3 and in the `setup-agents` workflow template. It does not depend on a skill trigger. Config, docs and prompt files are exempt. Rolled out to the `setup-agents` projects that have a test harness; planme is a standing exception to every rollout.
+- **superpowers fork re-based on upstream 7.0.2 and trimmed** (`7.0.2-fork.1`). This replaces audit rows 16 and 17 and migration step 4.
+  - **No session injection:** `hooks/` and `using-superpowers` are removed. Claude Code lists the skills and loads each one from its `description`.
+  - **Kept, at 7.0.2 content in calm wording:** `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `receiving-code-review`, `using-git-worktrees`, `finishing-a-development-branch`, `brainstorming`.
+  - **Removed:** `writing-plans`, `executing-plans`, `subagent-driven-development`, `requesting-code-review`, `dispatching-parallel-agents`, `writing-skills`. They split work by role or repeat the single-loop rules, the Workflow tool and the after-task review.
+  - **Fork patches:** `brainstorming` triggers on request or on open design work, writes its design doc to `.claude/plans/` and hands over to the project's plan file. `test-driven-development` does not trigger on config, docs or prompt changes. `plugins/superpowers/FORK.md` lists every difference.

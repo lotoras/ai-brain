@@ -14,7 +14,7 @@ Code review requires technical evaluation, not emotional performance.
 ## The Response Pattern
 
 ```
-WHEN receiving code review feedback:
+When receiving code review feedback:
 
 1. READ: Complete feedback without reacting
 2. UNDERSTAND: Restate requirement in own words (or ask)
@@ -41,7 +41,7 @@ WHEN receiving code review feedback:
 
 ```
 IF any item is unclear:
-  stop - do not implement anything yet
+  Stop - do not implement anything yet
   ASK for clarification on unclear items
 
 WHY: Items may be related. Partial understanding = wrong implementation.
@@ -126,9 +126,11 @@ Push back when:
 - Reference working tests/code
 - Involve your human partner if architectural
 
+**If you're uncomfortable pushing back out loud:** Name that tension, then tell your partner about the issue you've seen. They'll appreciate your honesty.
+
 ## Acknowledging Correct Feedback
 
-When feedback IS correct:
+When feedback is correct:
 ```
 ✅ "Fixed. [Brief description of what changed]"
 ✅ "Good catch - [specific issue]. Fixed in [location]."
@@ -201,11 +203,3 @@ You understand 1,2,3,6. Unclear on 4,5.
 ## GitHub Thread Replies
 
 When replying to inline review comments on GitHub, reply in the comment thread (`gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`), not as a top-level PR comment.
-
-## The Bottom Line
-
-**External feedback = suggestions to evaluate, not orders to follow.**
-
-Verify. Question. Then implement.
-
-No performative agreement. Technical rigor always.

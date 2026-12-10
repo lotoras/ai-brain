@@ -6,8 +6,8 @@
   "plugins": [
     {
       "name": "superpowers",
-      "description": "Model-aware fork of obra/superpowers — condensed session injection on Fable/Sonnet/Haiku",
-      "version": "5.1.0-fork.7",
+      "description": "Trimmed fork of obra/superpowers 7.0.2 — debugging, TDD, verification, code-review reception, worktrees and brainstorming as on-demand skills in calm wording; no session injection",
+      "version": "7.0.2-fork.1",
       "author": { "name": "lotoras" },
       "source": "./plugins/superpowers",
       "category": "productivity",

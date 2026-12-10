@@ -7,8 +7,6 @@ description: Use when about to claim work is complete, fixed, or passing, before
 
 ## Overview
 
-A completion claim is only as good as the verification behind it.
-
 **Core principle:** Evidence before claims, always.
 
 ## The Iron Law
@@ -103,10 +101,6 @@ If you skip a step, the claim is unverified - say so instead of making it.
 ❌ Trust agent report
 ```
 
-## Why This Matters
-
-A completion claim without evidence costs the user's trust and causes rework: undefined functions and missing requirements ship, and the work is redone after the user finds the gap.
-
 ## When To Apply
 
 **Always before:**
@@ -122,9 +116,3 @@ A completion claim without evidence costs the user's trust and causes rework: un
 - Paraphrases and synonyms
 - Implications of success
 - Any communication suggesting completion/correctness
-
-## The Bottom Line
-
-**No shortcuts for verification.**
-
-Run the command. Read the output. Then claim the result.
